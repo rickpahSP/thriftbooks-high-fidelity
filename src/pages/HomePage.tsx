@@ -1,8 +1,8 @@
 import { BookCover } from "../components/BookCover";
 import { Header } from "../components/Header";
-import { books, type View } from "../data/books";
+import { books, type Book, type View } from "../data/books";
 
-export default function HomePage({ onNavigate }: { onNavigate: (view: View) => void }) {
+export default function HomePage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
   return (
     <>
       <Header onNavigate={onNavigate} />
@@ -31,7 +31,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (view: View) => v
           </div>
           <div className="book-row">
             {books.slice(0, 3).map((book) => (
-              <button key={book.title} onClick={() => onNavigate("wishlist")} className="book-tile">
+              <button key={book.title} onClick={() => onNavigate("product", book)} className="book-tile">
                 <div className="cover-wrap">
                   <BookCover book={book} />
                   <span>{book.condition}</span>
