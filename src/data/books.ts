@@ -1,16 +1,4 @@
-<<<<<<< HEAD
-export type View =
-  | "home"
-  | "product"
-  | "collectibles"
-  | "editions"
-  | "rewards"
-  | "wishlist"
-  | "order"
-  | "success";
-=======
-export type View = "home" | "rewards" | "wishlist" | "order" | "success";
->>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
+export type View = "home" | "rewards" | "wishlist" | "order" | "success" | "search";
 
 export interface Book {
   title: string;
@@ -24,18 +12,6 @@ export interface Book {
   cover: string;
 }
 
-export const primaryBook: Book = {
-  title: "Harry Potter and the Sorcerer's Stone",
-  longTitle: "Harry Potter and the Sorcerer's Stone (Book #1 in the Harry Potter Series)",
-  author: "J. K. Rowling",
-  isbn: "9780590353427",
-  price: "$4.49",
-  list: "$9.99",
-  format: "Paperback",
-  condition: "Good",
-  cover: "https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg",
-};
-
 export const books: Book[] = [
   primaryBook,
   {
@@ -45,15 +21,9 @@ export const books: Book[] = [
     isbn: "9781338596700",
     price: "$17.49",
     list: "$9.99",
-<<<<<<< HEAD
-    format: "Hardcover",
-    condition: "Very Good",
-    cover: "https://covers.openlibrary.org/b/isbn/9781338596700-L.jpg",
-=======
     format: "Paperback",
     condition: "Good",
     cover: "https://covers.openlibrary.org/b/isbn/0553582038-L.jpg",
->>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
   },
   {
     title: "Harry Potter and the Sorcerer's Stone",
@@ -73,11 +43,7 @@ export const books: Book[] = [
     list: "$89.00",
     format: "Library Binding",
     condition: "Very Good",
-<<<<<<< HEAD
-    cover: "https://covers.openlibrary.org/b/isbn/9780590353403-L.jpg",
     genre: "Fantasy",
-=======
->>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
     cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
   },
   {

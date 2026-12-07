@@ -9,20 +9,7 @@ import RewardsPage from "./pages/RewardsPage";
 import SuccessPage from "./pages/SuccessPage";
 import WishListPage from "./pages/WishListPage";
 
-<<<<<<< HEAD
-const views: View[] = [
-  "home",
-  "product",
-  "collectibles",
-  "editions",
-  "rewards",
-  "wishlist",
-  "order",
-  "success",
-];
-=======
 const views: View[] = ["home", "rewards", "wishlist", "order", "success"];
->>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
 
 function getViewFromUrl(): View {
   const requestedView = new URLSearchParams(window.location.search).get("view");
@@ -39,14 +26,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-<<<<<<< HEAD
-  function navigate(nextView: View, book?: Book) {
-    if (book) {
-      setSelectedBook(book);
-    }
-=======
-  function navigate(nextView: View) {
->>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
+  function navigate(nextView: View, query?: string) {
     const url = new URL(window.location.href);
     url.searchParams.set("view", nextView);
     window.history.pushState({}, "", url);
