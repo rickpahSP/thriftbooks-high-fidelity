@@ -18,6 +18,8 @@ export interface Book {
   format: string;
   condition: string;
   cover: string;
+  genre?: string;
+  outOfStock?: boolean;
 }
 
 export const primaryBook: Book = {
@@ -64,6 +66,8 @@ export const books: Book[] = [
     format: "Library Binding",
     condition: "Very Good",
     cover: "https://covers.openlibrary.org/b/isbn/9780590353403-L.jpg",
+    genre: "Fantasy",
+    cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
   },
   {
     title: "The Midnight Library",
@@ -73,6 +77,7 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Hardcover",
     condition: "Like New",
+    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0525559493-L.jpg",
   },
   {
@@ -83,6 +88,7 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Paperback",
     condition: "Very Good",
+    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0593321200-L.jpg",
   },
 ];
