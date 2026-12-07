@@ -8,7 +8,7 @@ import siteConfiguration from './.figma/make/site.json'
 
 
 // Vite config — https://vitejs.dev/config/
-export default defineConfig(({ base: '/thriftbooks-mockup/', }) => {
+export default defineConfig(({ base: '/thriftbooks-high-fidelity/', }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
 
