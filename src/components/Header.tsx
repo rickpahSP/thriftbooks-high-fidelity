@@ -1,4 +1,4 @@
-import type { View } from "../data/books";
+import type { Book, View } from "../data/books";
 
 type IconName =
   | "arrow"
@@ -77,7 +77,7 @@ export function Header({
   onNavigate,
   showBack = false,
 }: {
-  onNavigate: (view: View) => void;
+  onNavigate: (view: View, book?: Book) => void;
   showBack?: boolean;
 }) {
   return (

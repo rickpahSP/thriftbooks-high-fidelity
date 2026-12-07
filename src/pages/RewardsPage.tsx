@@ -1,7 +1,7 @@
 import { Header, Icon } from "../components/Header";
-import type { View } from "../data/books";
+import type { Book, View } from "../data/books";
 
-export default function RewardsPage({ onNavigate }: { onNavigate: (view: View) => void }) {
+export default function RewardsPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
   return (
     <>
       <Header onNavigate={onNavigate} showBack />

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
-import { books, type View } from "../data/books";
+import { books, type Book, type View } from "../data/books";
 
-export default function WishListPage({ onNavigate }: { onNavigate: (view: View) => void }) {
+export default function WishListPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [selected, setSelected] = useState<number[]>([]);
   const toggle = (index: number) =>
