@@ -1,4 +1,4 @@
-export type View = "home" | "rewards" | "wishlist" | "order" | "success" | "search";
+export type View = "home" | "rewards" | "wishlist" | "order" | "success";
 
 export interface Book {
   title: string;
@@ -43,7 +43,6 @@ export const books: Book[] = [
     list: "$89.00",
     format: "Library Binding",
     condition: "Very Good",
-    genre: "Fantasy",
     cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
   },
   {

@@ -26,7 +26,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigate(nextView: View, query?: string) {
+  function navigate(nextView: View) {
     const url = new URL(window.location.href);
     url.searchParams.set("view", nextView);
     window.history.pushState({}, "", url);
