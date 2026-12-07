@@ -1,4 +1,12 @@
-export type View = "home" | "rewards" | "wishlist" | "order" | "success";
+export type View =
+  | "home"
+  | "product"
+  | "collectibles"
+  | "editions"
+  | "rewards"
+  | "wishlist"
+  | "order"
+  | "success";
 
 export interface Book {
   title: string;
@@ -12,27 +20,50 @@ export interface Book {
   cover: string;
 }
 
+export const primaryBook: Book = {
+  title: "Harry Potter and the Sorcerer's Stone",
+  longTitle: "Harry Potter and the Sorcerer's Stone (Book #1 in the Harry Potter Series)",
+  author: "J. K. Rowling",
+  isbn: "9780590353427",
+  price: "$4.49",
+  list: "$9.99",
+  format: "Paperback",
+  condition: "Good",
+  cover: "https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg",
+};
+
 export const books: Book[] = [
+  primaryBook,
   {
-    title: "A Feast for Crows",
-    author: "George R.R. Martin",
-    isbn: "0553582038",
-    price: "$6.89",
+    title: "Harry Potter and the Sorcerer's Stone",
+    longTitle: "Harry Potter and the Sorcerer's Stone (MinaLima Illustrated Edition)",
+    author: "J. K. Rowling",
+    isbn: "9781338596700",
+    price: "$17.49",
     list: "$9.99",
-    format: "Paperback",
-    condition: "Good",
-    cover: "https://covers.openlibrary.org/b/isbn/0553582038-L.jpg",
+    format: "Hardcover",
+    condition: "Very Good",
+    cover: "https://covers.openlibrary.org/b/isbn/9781338596700-L.jpg",
   },
   {
-    title: "A Storm of Swords",
-    longTitle: "A Storm of Swords (A Song of Ice and Fire, Book 3)",
-    author: "George R.R. Martin",
-    isbn: "055357342X",
-    price: "$5.29",
-    list: "$9.99",
+    title: "Harry Potter and the Sorcerer's Stone",
+    author: "J. K. Rowling",
+    isbn: "9780439139601",
+    price: "$5.89",
+    list: "$10.99",
     format: "Mass Market Paperback",
+    condition: "Good",
+    cover: "https://covers.openlibrary.org/b/isbn/9780439139601-L.jpg",
+  },
+  {
+    title: "Harry Potter and the Sorcerer's Stone",
+    author: "J. K. Rowling",
+    isbn: "9780590353403",
+    price: "$36.49",
+    list: "$89.00",
+    format: "Library Binding",
     condition: "Very Good",
-    cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
+    cover: "https://covers.openlibrary.org/b/isbn/9780590353403-L.jpg",
   },
   {
     title: "The Midnight Library",
