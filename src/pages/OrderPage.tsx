@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
-import { books, type Book, type View } from "../data/books";
+import { books, type View } from "../data/books";
 
-export default function OrderPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
+export default function OrderPage({ onNavigate }: { onNavigate: (view: View) => void }) {
   const [promo, setPromo] = useState("");
   const [applied, setApplied] = useState(false);
   const [reward, setReward] = useState(true);

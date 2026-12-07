@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import { primaryBook, type Book, type View } from "./data/books";
-import CollectiblesPage from "./pages/CollectiblesPage";
-import EditionsPage from "./pages/EditionsPage";
+import type { View } from "./data/books";
 import HomePage from "./pages/HomePage";
 import OrderPage from "./pages/OrderPage";
-import ProductPage from "./pages/ProductPage";
 import RewardsPage from "./pages/RewardsPage";
 import SuccessPage from "./pages/SuccessPage";
 import WishListPage from "./pages/WishListPage";
@@ -18,7 +15,6 @@ function getViewFromUrl(): View {
 
 export default function App() {
   const [view, setView] = useState<View>(getViewFromUrl);
-  const [selectedBook, setSelectedBook] = useState<Book>(primaryBook);
 
   useEffect(() => {
     const handlePopState = () => setView(getViewFromUrl());
@@ -38,9 +34,6 @@ export default function App() {
       {
         {
           home: <HomePage onNavigate={navigate} />,
-          product: <ProductPage onNavigate={navigate} book={selectedBook} />,
-          collectibles: <CollectiblesPage onNavigate={navigate} book={selectedBook} />,
-          editions: <EditionsPage onNavigate={navigate} />,
           rewards: <RewardsPage onNavigate={navigate} />,
           wishlist: <WishListPage onNavigate={navigate} />,
           order: <OrderPage onNavigate={navigate} />,
