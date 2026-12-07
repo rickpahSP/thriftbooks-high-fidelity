@@ -1,4 +1,4 @@
-export type View = "home" | "rewards" | "wishlist" | "order" | "success";
+export type View = "home" | "rewards" | "wishlist" | "order" | "success" | "search";
 
 export interface Book {
   title: string;
@@ -10,6 +10,8 @@ export interface Book {
   format: string;
   condition: string;
   cover: string;
+  genre?: string;
+  outOfStock?: boolean;
 }
 
 export const books: Book[] = [
@@ -21,6 +23,7 @@ export const books: Book[] = [
     list: "$9.99",
     format: "Paperback",
     condition: "Good",
+    genre: "Fantasy",
     cover: "https://covers.openlibrary.org/b/isbn/0553582038-L.jpg",
   },
   {
@@ -32,6 +35,7 @@ export const books: Book[] = [
     list: "$9.99",
     format: "Mass Market Paperback",
     condition: "Very Good",
+    genre: "Fantasy",
     cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
   },
   {
@@ -42,6 +46,7 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Hardcover",
     condition: "Like New",
+    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0525559493-L.jpg",
   },
   {
@@ -52,6 +57,7 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Paperback",
     condition: "Very Good",
+    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0593321200-L.jpg",
   },
 ];
