@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 export type View =
   | "home"
   | "product"
@@ -7,6 +8,9 @@ export type View =
   | "wishlist"
   | "order"
   | "success";
+=======
+export type View = "home" | "rewards" | "wishlist" | "order" | "success";
+>>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
 
 export interface Book {
   title: string;
@@ -18,8 +22,6 @@ export interface Book {
   format: string;
   condition: string;
   cover: string;
-  genre?: string;
-  outOfStock?: boolean;
 }
 
 export const primaryBook: Book = {
@@ -43,9 +45,15 @@ export const books: Book[] = [
     isbn: "9781338596700",
     price: "$17.49",
     list: "$9.99",
+<<<<<<< HEAD
     format: "Hardcover",
     condition: "Very Good",
     cover: "https://covers.openlibrary.org/b/isbn/9781338596700-L.jpg",
+=======
+    format: "Paperback",
+    condition: "Good",
+    cover: "https://covers.openlibrary.org/b/isbn/0553582038-L.jpg",
+>>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
   },
   {
     title: "Harry Potter and the Sorcerer's Stone",
@@ -65,8 +73,11 @@ export const books: Book[] = [
     list: "$89.00",
     format: "Library Binding",
     condition: "Very Good",
+<<<<<<< HEAD
     cover: "https://covers.openlibrary.org/b/isbn/9780590353403-L.jpg",
     genre: "Fantasy",
+=======
+>>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
     cover: "https://covers.openlibrary.org/b/isbn/055357342X-L.jpg",
   },
   {
@@ -77,7 +88,6 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Hardcover",
     condition: "Like New",
-    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0525559493-L.jpg",
   },
   {
@@ -88,7 +98,6 @@ export const books: Book[] = [
     list: "$18.00",
     format: "Paperback",
     condition: "Very Good",
-    genre: "Contemporary Fiction",
     cover: "https://covers.openlibrary.org/b/isbn/0593321200-L.jpg",
   },
 ];

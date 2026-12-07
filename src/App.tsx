@@ -8,8 +8,8 @@ import ProductPage from "./pages/ProductPage";
 import RewardsPage from "./pages/RewardsPage";
 import SuccessPage from "./pages/SuccessPage";
 import WishListPage from "./pages/WishListPage";
-import SearchPage from "./pages/SearchPage";
 
+<<<<<<< HEAD
 const views: View[] = [
   "home",
   "product",
@@ -20,6 +20,9 @@ const views: View[] = [
   "order",
   "success",
 ];
+=======
+const views: View[] = ["home", "rewards", "wishlist", "order", "success"];
+>>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
 
 function getViewFromUrl(): View {
   const requestedView = new URLSearchParams(window.location.search).get("view");
@@ -36,14 +39,16 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+<<<<<<< HEAD
   function navigate(nextView: View, book?: Book) {
     if (book) {
       setSelectedBook(book);
     }
+=======
+  function navigate(nextView: View) {
+>>>>>>> parent of 53ea23d (added search page, quick search result and bottom sheet sort and filter)
     const url = new URL(window.location.href);
     url.searchParams.set("view", nextView);
-    if (query !== undefined) url.searchParams.set("q", query);
-    else if (nextView !== "search") url.searchParams.delete("q");
     window.history.pushState({}, "", url);
     setView(nextView);
   }
@@ -60,7 +65,6 @@ export default function App() {
           wishlist: <WishListPage onNavigate={navigate} />,
           order: <OrderPage onNavigate={navigate} />,
           success: <SuccessPage onNavigate={navigate} />,
-          search: <SearchPage onNavigate={navigate} query={new URLSearchParams(window.location.search).get("q") ?? ""} />,
         }[view]
       }
     </div>

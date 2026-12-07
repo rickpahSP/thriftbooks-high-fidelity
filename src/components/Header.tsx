@@ -80,65 +80,6 @@ export function Header({
   onNavigate: (view: View) => void;
   showBack?: boolean;
 }) {
-  const [query, setQuery] = useState("");
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const matchingBooks = useMemo(() => {
-    if (!normalizedQuery) return [];
-    return books.filter((book) =>
-      [book.title, book.longTitle, book.author, book.isbn]
-        .some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)),
-    ).slice(0, 5);
-  }, [normalizedQuery]);
-
-  const rememberSearch = (search: string) => {
-    const cleanedSearch = search.trim();
-    if (!cleanedSearch) return;
-    const updatedSearches = [
-      cleanedSearch,
-      ...recentSearches.filter((item) => item.toLocaleLowerCase() !== cleanedSearch.toLocaleLowerCase()),
-    ].slice(0, 5);
-    setRecentSearches(updatedSearches);
-    try {
-      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updatedSearches));
-    } catch {
-      // Search still works when browser storage is unavailable.
-    }
-  };
-
-  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!query.trim()) return;
-    rememberSearch(query);
-    setIsSearchOpen(false);
-    onNavigate("search", query.trim());
-  };
-
-  const selectBook = (book: Book) => {
-    setQuery(book.title);
-    rememberSearch(book.title);
-    setIsSearchOpen(false);
-    onNavigate("search", book.title);
-  };
-
-  const selectRecentSearch = (search: string) => {
-    setQuery(search);
-    rememberSearch(search);
-    setIsSearchOpen(false);
-    onNavigate("search", search);
-  };
-
-  const removeRecentSearch = (search: string) => {
-    const updatedSearches = recentSearches.filter((item) => item !== search);
-    setRecentSearches(updatedSearches);
-    try {
-      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updatedSearches));
-    } catch {
-      // The in-memory list remains usable when browser storage is unavailable.
-    }
-  };
-
   return (
     <header className="site-header">
       <div className="brand-bar">
@@ -174,117 +115,13 @@ export function Header({
         </div>
       </div>
       <div className="search-row">
-        <div
-          className="search-area"
-          onFocus={() => setIsSearchOpen(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              setIsSearchOpen(false);
-            }
-          }}
-        >
-          <form className="search-box" role="search" onSubmit={submitSearch}>
-            <label className="sr-only" htmlFor="book-search">Search books</label>
-            <input
-              id="book-search"
-              type="text"
-              placeholder="Search by title, author, or ISBN"
-              value={query}
-              autoComplete="off"
-              aria-autocomplete="list"
-              aria-expanded={isSearchOpen}
-              aria-controls="book-search-suggestions"
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setIsSearchOpen(false);
-              }}
-            />
-            {query && (
-              <button
-                className="search-clear"
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            )}
-            <button type="submit" aria-label="Search">
-              <Icon name="search" />
-            </button>
-          </form>
-          {isSearchOpen && (
-            <div className="search-dropdown" id="book-search-suggestions">
-              {normalizedQuery ? (
-                <>
-                  <p className="search-dropdown-heading">Quick results</p>
-                  {matchingBooks.length ? (
-                    <ul className="search-suggestions">
-                      {matchingBooks.map((book) => (
-                        <li key={book.isbn}>
-                          <button type="button" className="book-suggestion" onClick={() => selectBook(book)}>
-                            <BookCover book={book} className="suggestion-cover" />
-                            <span className="suggestion-copy">
-                              <strong>{book.title}</strong>
-                              <span>{book.author}</span>
-                            </span>
-                            <span className="suggestion-price">{book.price}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="search-empty">No quick matches. Press Enter to save this search.</p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <div className="recent-search-heading">
-                    <p className="search-dropdown-heading">Recent searches</p>
-                    {recentSearches.length > 0 && (
-                      <button
-                        type="button"
-                        className="clear-recent-button"
-                        onClick={() => {
-                          setRecentSearches([]);
-                          try {
-                            window.localStorage.removeItem(RECENT_SEARCHES_KEY);
-                          } catch {
-                            // Clearing the in-memory list still works when browser storage is unavailable.
-                          }
-                        }}
-                      >
-                        Clear all
-                      </button>
-                    )}
-                  </div>
-                  {recentSearches.length ? (
-                    <ul className="recent-search-list">
-                      {recentSearches.map((search) => (
-                        <li key={search}>
-                          <button type="button" className="recent-search-item" onClick={() => selectRecentSearch(search)}>
-                            <Icon name="search" size={17} />
-                            <span>{search}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="remove-recent-button"
-                            aria-label={`Remove ${search} from recent searches`}
-                            onClick={() => removeRecentSearch(search)}
-                          >
-                            ×
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="search-empty">Your recent searches will appear here.</p>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
+        <label className="search-box">
+          <span className="sr-only">Search books</span>
+          <input placeholder="Search by title, author, or ISBN" />
+          <button aria-label="Search">
+            <Icon name="search" />
+          </button>
+        </label>
         <button className="scan-button">
           <span className="scan-corners" aria-hidden="true" />
           <span>Scan</span>
