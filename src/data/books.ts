@@ -4,6 +4,7 @@ export type View =
   | "collectibles"
   | "editions"
   | "rewards"
+  | "benefits"
   | "wishlist"
   | "order"
   | "success";

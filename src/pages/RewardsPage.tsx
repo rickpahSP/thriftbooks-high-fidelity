@@ -34,7 +34,9 @@ export default function RewardsPage({ onNavigate }: { onNavigate: (view: View, b
               <p>
                 Current status: <strong>Reader</strong>
               </p>
-              <a href="#benefits">View My benefits</a>
+              <button className="text-link" onClick={() => onNavigate("benefits")}>
+                View My benefits
+              </button>
             </div>
           </div>
           <dl className="stats">
