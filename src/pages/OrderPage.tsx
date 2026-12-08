@@ -2,10 +2,22 @@ import { useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
 import { books, type Book, type View } from "../data/books";
+import type { CheckoutAddress, OrderReceipt } from "../data/order";
 
 type CheckoutStep = 0 | 1 | 2 | 3 | 4;
 type ShippingMethod = "U.S. Standard" | "Expedited" | "Express";
 type PaymentMethod = "Credit / debit card" | "PayPal" | "G Pay" | "Venmo";
+type CheckoutCondition = "New" | "Like New" | "Very Good" | "Good" | "Acceptable";
+type CheckoutFormat = "Hardcover" | "Paperback" | "Mass Paperback";
+type AddressField = keyof CheckoutAddress;
+type ErrorField =
+  | "email"
+  | "password"
+  | "cardNumber"
+  | "cardCvv"
+  | "cardExpiration"
+  | AddressField;
+type AddressSelection = "saved" | "new";
 
 const checkoutBooks = books.slice(0, 2);
 const shippingPrices: Record<ShippingMethod, number> = {
@@ -15,6 +27,55 @@ const shippingPrices: Record<ShippingMethod, number> = {
 };
 
 const stepNames = ["Identify", "Shipping", "Payment", "Review"];
+const conditionOptions: CheckoutCondition[] = ["New", "Like New", "Very Good", "Good", "Acceptable"];
+const formatOptions: CheckoutFormat[] = ["Hardcover", "Paperback", "Mass Paperback"];
+const conditionPrices: Record<string, number> = {
+  New: 13.87,
+  "Like New": 11.29,
+  "Very Good": 8.59,
+  Good: 4.49,
+  Acceptable: 3.79,
+};
+const formatPrices: Record<string, number> = {
+  Hardcover: 17.49,
+  Paperback: 4.49,
+  "Mass Paperback": 5.89,
+  "Mass Market Paperback": 5.89,
+  "Library Binding": 36.49,
+};
+const savedAddress: CheckoutAddress = {
+  firstName: "Alex",
+  lastName: "Reader",
+  business: "",
+  street: "123 Sample St.",
+  apt: "",
+  city: "Portland",
+  state: "Oregon",
+  zip: "97201",
+  phone: "",
+};
+const emptyAddress: CheckoutAddress = {
+  firstName: "",
+  lastName: "",
+  business: "",
+  street: "",
+  apt: "",
+  city: "",
+  state: "",
+  zip: "",
+  phone: "",
+};
+
+const sampleLogin = {
+  email: "reader@example.com",
+  password: "demo1234",
+};
+
+const sampleCard = {
+  number: "4242 4242 4242 4242",
+  cvv: "123",
+  expiration: "12/30",
+};
 
 function OrderSummary({
   subtotal,
@@ -57,10 +118,21 @@ function OrderSummary({
   );
 }
 
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <span id={id} className="field-error" role="alert">
+      {message}
+    </span>
+  );
+}
+
 export default function OrderPage({
   onNavigate,
+  onComplete,
 }: {
   onNavigate: (view: View, book?: Book) => void;
+  onComplete: (receipt: OrderReceipt) => void;
 }) {
   const [step, setStep] = useState<CheckoutStep>(0);
   const [cartItems, setCartItems] = useState(checkoutBooks);
@@ -72,20 +144,18 @@ export default function OrderPage({
   const [identityMethod, setIdentityMethod] = useState<"Log In" | "Check Out as Guest">(
     "Check Out as Guest",
   );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [cardExpiration, setCardExpiration] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<ErrorField, string>>>({});
+  const [cartError, setCartError] = useState("");
   const [promo, setPromo] = useState("");
   const [appliedPromo, setAppliedPromo] = useState("");
   const [giftMessage, setGiftMessage] = useState(false);
-  const [address, setAddress] = useState({
-    firstName: "Alex",
-    lastName: "Reader",
-    business: "",
-    street: "123 Sample St.",
-    apt: "",
-    city: "Portland",
-    state: "Oregon",
-    zip: "97201",
-    phone: "",
-  });
+  const [addressSelection, setAddressSelection] = useState<AddressSelection>("saved");
+  const [address, setAddress] = useState(emptyAddress);
 
   const itemCount = cartItems.reduce((count, book) => count + quantities[book.isbn], 0);
   const subtotal = cartItems.reduce((total, book) => {
@@ -94,9 +164,29 @@ export default function OrderPage({
   const shipping = shippingPrices[shippingMethod];
   const total = subtotal + shipping;
   const money = (amount: number) => `$${amount.toFixed(2)}`;
+  const selectedAddress = addressSelection === "saved" ? savedAddress : address;
 
-  function updateAddress(field: keyof typeof address, value: string) {
+  function clearFieldError(field: ErrorField) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
+  function updateAddress(field: AddressField, value: string) {
     setAddress((current) => ({ ...current, [field]: value }));
+    clearFieldError(field);
+  }
+
+  function updateInput(
+    field: "email" | "password" | "cardNumber" | "cardCvv" | "cardExpiration",
+    value: string,
+    setValue: (value: string) => void,
+  ) {
+    setValue(value);
+    clearFieldError(field);
   }
 
   function goBack() {
@@ -110,27 +200,106 @@ export default function OrderPage({
     }));
   }
 
+  function updateBook(isbn: string, field: "condition" | "format", value: string) {
+    setCartItems((current) =>
+      current.map((book) => {
+        if (book.isbn !== isbn) return book;
+
+        const originalBook = checkoutBooks.find((item) => item.isbn === isbn) ?? book;
+        const condition = field === "condition" ? value : book.condition;
+        const format = field === "format" ? value : book.format;
+        const originalFormatPrice = formatPrices[originalBook.format] ?? formatPrices.Paperback;
+        const selectedFormat = format === "Mass Paperback" ? "Mass Market Paperback" : format;
+        const selectedFormatPrice = formatPrices[selectedFormat] ?? formatPrices.Paperback;
+        const originalConditionPrice =
+          conditionPrices[originalBook.condition] ?? conditionPrices.Good;
+        const selectedConditionPrice = conditionPrices[condition] ?? conditionPrices.Good;
+        const originalPrice = Number.parseFloat(originalBook.price.replace(/[^0-9.]/g, ""));
+        const price =
+          originalPrice *
+          (selectedFormatPrice / originalFormatPrice) *
+          (selectedConditionPrice / originalConditionPrice);
+
+        return {
+          ...book,
+          [field]: value,
+          price: `$${price.toFixed(2)}`,
+        };
+      }),
+    );
+  }
+
+  function continueCheckout() {
+    const errors: Partial<Record<ErrorField, string>> = {};
+
+    if (step === 1) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        errors.email = "Enter a valid email address.";
+      }
+      if (identityMethod === "Log In" && password.trim().length < 6) {
+        errors.password = "Enter a password with at least 6 characters.";
+      }
+    }
+
+    if (step === 2 && addressSelection === "new") {
+      const requiredAddressFields: Array<[AddressField, string]> = [
+        ["firstName", "First name"],
+        ["lastName", "Last name"],
+        ["street", "Street address"],
+        ["city", "City"],
+        ["state", "State"],
+        ["zip", "ZIP code"],
+      ];
+      for (const [field, label] of requiredAddressFields) {
+        if (!address[field].trim()) {
+          errors[field] = `${label} is required.`;
+        }
+      }
+    }
+
+    if (step === 3 && paymentMethod === "Credit / debit card") {
+      const digits = cardNumber.replace(/\D/g, "");
+      if (digits.length < 12 || digits.length > 19) {
+        errors.cardNumber = "Enter a card number with 12 to 19 digits.";
+      }
+      if (!/^\d{3,4}$/.test(cardCvv)) {
+        errors.cardCvv = "Enter a 3- or 4-digit security code.";
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiration)) {
+        errors.cardExpiration = "Enter an expiration date in MM/YY format.";
+      }
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    if (step === 3) {
+      setStep(4);
+    } else {
+      setStep((current) => (current + 1) as CheckoutStep);
+    }
+  }
+
   return (
     <>
       <Header onNavigate={onNavigate} showBack />
       <main className="order-page checkout-flow">
-        {step > 0 && step < 4 && (
+        {step > 0 && (
           <nav className="checkout-steps" aria-label="Checkout progress">
-            {stepNames.map((name, index) => {
-              const stepNumber = index + 1;
-              return (
-                <button
-                  type="button"
-                  key={name}
-                  className={stepNumber === step ? "active" : stepNumber < step ? "complete" : ""}
-                  aria-current={stepNumber === step ? "step" : undefined}
-                  onClick={() => stepNumber < step && setStep(stepNumber as CheckoutStep)}
-                  disabled={stepNumber > step}
-                >
-                  <span>0{stepNumber}</span> {name}
-                </button>
-              );
-            })}
+            <ol>
+              {stepNames.map((name, index) => {
+                const stepNumber = index + 1;
+                return (
+                  <li
+                    key={name}
+                    className={stepNumber === step ? "active" : stepNumber < step ? "complete" : ""}
+                    aria-current={stepNumber === step ? "step" : undefined}
+                  >
+                    <span>0{stepNumber}</span> {name}
+                  </li>
+                );
+              })}
+            </ol>
           </nav>
         )}
 
@@ -150,9 +319,49 @@ export default function OrderPage({
                   <div className="checkout-book-copy">
                     <strong>{book.longTitle ?? book.title}</strong>
                     <span>By {book.author}</span>
-                    <span>Condition: {book.condition}</span>
-                    <span>Format: {book.format}</span>
-                    <b>{book.price} each · List price {book.list}</b>
+                    <label>
+                      Condition
+                      <select
+                        aria-label={`Condition for ${book.title}`}
+                        value={book.condition}
+                        onChange={(event) => {
+                          const condition = conditionOptions.find(
+                            (option) => option === event.target.value,
+                          );
+                          if (condition) updateBook(book.isbn, "condition", condition);
+                        }}
+                      >
+                        {conditionOptions.map((condition) => (
+                          <option key={condition} value={condition}>
+                            {condition}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Format
+                      <select
+                        aria-label={`Format for ${book.title}`}
+                        value={
+                          book.format === "Mass Market Paperback" ? "Mass Paperback" : book.format
+                        }
+                        onChange={(event) => {
+                          const format = formatOptions.find(
+                            (option) => option === event.target.value,
+                          );
+                          if (format) updateBook(book.isbn, "format", format);
+                        }}
+                      >
+                        {formatOptions.map((format) => (
+                          <option key={format} value={format}>
+                            {format}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <b>
+                      {book.price} each · List price {book.list}
+                    </b>
                     <div className="cart-quantity">
                       <span>Quantity</span>
                       <button
@@ -224,7 +433,23 @@ export default function OrderPage({
               total={total}
               itemCount={itemCount}
             />
-            <button type="button" className="checkout-button" onClick={() => setStep(1)}>
+            {cartError && (
+              <p className="checkout-error" role="alert">
+                {cartError}
+              </p>
+            )}
+            <button
+              type="button"
+              className="checkout-button"
+              onClick={() => {
+                if (cartItems.length === 0) {
+                  setCartError("Your cart is empty. Add a book before continuing.");
+                  return;
+                }
+                setCartError("");
+                setStep(1);
+              }}
+            >
               Proceed to Checkout
             </button>
             <p className="secure-note">or continue with PayPal or G Pay at checkout</p>
@@ -256,17 +481,48 @@ export default function OrderPage({
                   <h2>{identityMethod === "Log In" ? "Log in" : "Guest checkout"}</h2>
                   <label>
                     Email address
-                    <input type="email" placeholder="you@example.com" autoComplete="email" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(event) =>
+                        updateInput("email", event.target.value, setEmail)
+                      }
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                    />
+                    <FieldError id="email-error" message={fieldErrors.email} />
                   </label>
                   {identityMethod === "Log In" && (
                     <label>
                       Password
-                      <input type="password" placeholder="Enter your password" autoComplete="current-password" />
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(event) =>
+                          updateInput("password", event.target.value, setPassword)
+                        }
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                        aria-invalid={Boolean(fieldErrors.password)}
+                        aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                      />
+                      <FieldError id="password-error" message={fieldErrors.password} />
                     </label>
                   )}
                   {identityMethod === "Log In" && (
                     <label className="remember-login">
-                      <input type="checkbox" /> Use sample login
+                      <input
+                        type="checkbox"
+                        onChange={(event) => {
+                          if (event.target.checked) {
+                            updateInput("email", sampleLogin.email, setEmail);
+                            updateInput("password", sampleLogin.password, setPassword);
+                          }
+                        }}
+                      />
+                      Use sample login ({sampleLogin.email} / {sampleLogin.password})
                     </label>
                   )}
                 </section>
@@ -283,15 +539,23 @@ export default function OrderPage({
                   <p>Select the saved address or add a new one.</p>
                 </section>
                 <label className="saved-address">
-                  <input type="radio" name="saved-address" defaultChecked />
+                  <input
+                    type="radio"
+                    name="saved-address"
+                    checked={addressSelection === "saved"}
+                    onChange={() => {
+                      setAddressSelection("saved");
+                      setFieldErrors({});
+                    }}
+                  />
                   <span>
-                    <strong>Use sample address</strong>
+                    <strong>Use saved address</strong>
                     <small>
-                      {address.firstName} {address.lastName}
+                      {savedAddress.firstName} {savedAddress.lastName}
                       <br />
-                      {address.street}
+                      {savedAddress.street}
                       <br />
-                      {address.city}, {address.state} {address.zip}
+                      {savedAddress.city}, {savedAddress.state} {savedAddress.zip}
                       <br />
                       U.S.A.
                     </small>
@@ -299,10 +563,17 @@ export default function OrderPage({
                 </label>
                 <section className="order-card checkout-form-card shipping-address-card">
                   <label className="address-option">
-                    <input type="radio" name="saved-address" />
+                    <input
+                      type="radio"
+                      name="saved-address"
+                      checked={addressSelection === "new"}
+                      onChange={() => {
+                        setAddressSelection("new");
+                        setFieldErrors({});
+                      }}
+                    />
                     Add a new shipping address
                   </label>
-                  <p className="sample-address-link">Use sample address</p>
                   <label>
                     Country
                     <select defaultValue="U.S.A.">
@@ -313,11 +584,25 @@ export default function OrderPage({
                   <div className="form-grid">
                     <label>
                       First Name
-                      <input value={address.firstName} onChange={(event) => updateAddress("firstName", event.target.value)} />
+                      <input
+                        value={address.firstName}
+                        onChange={(event) => updateAddress("firstName", event.target.value)}
+                        required={addressSelection === "new"}
+                        aria-invalid={Boolean(fieldErrors.firstName)}
+                        aria-describedby={fieldErrors.firstName ? "firstName-error" : undefined}
+                      />
+                      <FieldError id="firstName-error" message={fieldErrors.firstName} />
                     </label>
                     <label>
                       Last Name
-                      <input value={address.lastName} onChange={(event) => updateAddress("lastName", event.target.value)} />
+                      <input
+                        value={address.lastName}
+                        onChange={(event) => updateAddress("lastName", event.target.value)}
+                        required={addressSelection === "new"}
+                        aria-invalid={Boolean(fieldErrors.lastName)}
+                        aria-describedby={fieldErrors.lastName ? "lastName-error" : undefined}
+                      />
+                      <FieldError id="lastName-error" message={fieldErrors.lastName} />
                     </label>
                   </div>
                   <label>
@@ -326,7 +611,14 @@ export default function OrderPage({
                   </label>
                   <label>
                     Address or PO Box
-                    <input value={address.street} onChange={(event) => updateAddress("street", event.target.value)} />
+                    <input
+                      value={address.street}
+                      onChange={(event) => updateAddress("street", event.target.value)}
+                      required={addressSelection === "new"}
+                      aria-invalid={Boolean(fieldErrors.street)}
+                      aria-describedby={fieldErrors.street ? "street-error" : undefined}
+                    />
+                    <FieldError id="street-error" message={fieldErrors.street} />
                   </label>
                   <label>
                     Apt #, Suite, Floor (optional)
@@ -334,21 +626,43 @@ export default function OrderPage({
                   </label>
                   <label>
                     City
-                    <input value={address.city} onChange={(event) => updateAddress("city", event.target.value)} />
+                    <input
+                      value={address.city}
+                      onChange={(event) => updateAddress("city", event.target.value)}
+                      required={addressSelection === "new"}
+                      aria-invalid={Boolean(fieldErrors.city)}
+                      aria-describedby={fieldErrors.city ? "city-error" : undefined}
+                    />
+                    <FieldError id="city-error" message={fieldErrors.city} />
                   </label>
                   <div className="form-grid form-grid-state">
                     <label>
                       State
-                      <select value={address.state} onChange={(event) => updateAddress("state", event.target.value)}>
+                      <select
+                        value={address.state}
+                        onChange={(event) => updateAddress("state", event.target.value)}
+                        required={addressSelection === "new"}
+                        aria-invalid={Boolean(fieldErrors.state)}
+                        aria-describedby={fieldErrors.state ? "state-error" : undefined}
+                      >
+                        <option value="">Select a state</option>
                         <option>Oregon</option>
                         <option>California</option>
                         <option>New York</option>
                         <option>Washington</option>
                       </select>
+                      <FieldError id="state-error" message={fieldErrors.state} />
                     </label>
                     <label>
                       Zip Code
-                      <input value={address.zip} onChange={(event) => updateAddress("zip", event.target.value)} />
+                      <input
+                        value={address.zip}
+                        onChange={(event) => updateAddress("zip", event.target.value)}
+                        required={addressSelection === "new"}
+                        aria-invalid={Boolean(fieldErrors.zip)}
+                        aria-describedby={fieldErrors.zip ? "zip-error" : undefined}
+                      />
+                      <FieldError id="zip-error" message={fieldErrors.zip} />
                     </label>
                   </div>
                   <label>
@@ -380,20 +694,71 @@ export default function OrderPage({
                       <p className="accepted-cards">VISA · Mastercard · AMEX · Discover</p>
                       <label>
                         Card Number
-                        <input inputMode="numeric" placeholder="Card Number" autoComplete="off" />
+                        <input
+                          inputMode="numeric"
+                          value={cardNumber}
+                          onChange={(event) =>
+                            updateInput("cardNumber", event.target.value, setCardNumber)
+                          }
+                          placeholder="Card Number"
+                          autoComplete="off"
+                          aria-invalid={Boolean(fieldErrors.cardNumber)}
+                          aria-describedby={fieldErrors.cardNumber ? "card-number-error" : undefined}
+                        />
+                        <FieldError id="card-number-error" message={fieldErrors.cardNumber} />
                       </label>
                       <div className="form-grid">
                         <label>
                           CVV
-                          <input inputMode="numeric" placeholder="CVV" autoComplete="off" />
+                          <input
+                            inputMode="numeric"
+                            value={cardCvv}
+                            onChange={(event) =>
+                              updateInput("cardCvv", event.target.value, setCardCvv)
+                            }
+                            placeholder="CVV"
+                            autoComplete="off"
+                            aria-invalid={Boolean(fieldErrors.cardCvv)}
+                            aria-describedby={fieldErrors.cardCvv ? "card-cvv-error" : undefined}
+                          />
+                          <FieldError id="card-cvv-error" message={fieldErrors.cardCvv} />
                         </label>
                         <label>
                           Expiration Date (MM/YY)
-                          <input placeholder="MM/YY" autoComplete="off" />
+                          <input
+                            value={cardExpiration}
+                            onChange={(event) =>
+                              updateInput("cardExpiration", event.target.value, setCardExpiration)
+                            }
+                            placeholder="MM/YY"
+                            autoComplete="off"
+                            aria-invalid={Boolean(fieldErrors.cardExpiration)}
+                            aria-describedby={
+                              fieldErrors.cardExpiration ? "card-expiration-error" : undefined
+                            }
+                          />
+                          <FieldError
+                            id="card-expiration-error"
+                            message={fieldErrors.cardExpiration}
+                          />
                         </label>
                       </div>
                       <label className="remember-login">
-                        <input type="checkbox" /> Use sample card
+                        <input
+                          type="checkbox"
+                          onChange={(event) => {
+                            if (event.target.checked) {
+                              updateInput("cardNumber", sampleCard.number, setCardNumber);
+                              updateInput("cardCvv", sampleCard.cvv, setCardCvv);
+                              updateInput(
+                                "cardExpiration",
+                                sampleCard.expiration,
+                                setCardExpiration,
+                              );
+                            }
+                          }}
+                        />
+                        Use sample card (test data only)
                       </label>
                     </>
                   )}
@@ -403,11 +768,11 @@ export default function OrderPage({
                     Billing Address same as Shipping Address
                   </label>
                   <p className="billing-address">
-                    {address.firstName} {address.lastName}
+                    {selectedAddress.firstName} {selectedAddress.lastName}
                     <br />
-                    {address.street}
+                    {selectedAddress.street}
                     <br />
-                    {address.city}, {address.state} {address.zip}
+                    {selectedAddress.city}, {selectedAddress.state} {selectedAddress.zip}
                     <br />
                     U.S.A.
                   </p>
@@ -456,12 +821,12 @@ export default function OrderPage({
               total={total}
               itemCount={itemCount}
             />
-            <button
-              type="button"
-              className="checkout-button"
-              onClick={() => (step === 3 ? setStep(4) : setStep((step + 1) as CheckoutStep))}
-            >
-              {step === 1 ? "Continue to Shipping" : step === 2 ? "Continue to Payment" : "Continue to Order Review"}
+            <button type="button" className="checkout-button" onClick={continueCheckout}>
+              {step === 1
+                ? "Continue to Shipping"
+                : step === 2
+                  ? "Continue to Payment"
+                  : "Continue to Order Review"}
             </button>
             <button type="button" className="checkout-back-link" onClick={goBack}>
               <Icon name="arrow" size={14} /> Back to {step === 1 ? "Cart" : step === 2 ? "Cart" : step === 3 ? "Shipping" : "Payment"}
@@ -503,11 +868,11 @@ export default function OrderPage({
                 </button>
               </div>
               <p className="review-address">
-                {address.firstName} {address.lastName}
+                {selectedAddress.firstName} {selectedAddress.lastName}
                 <br />
-                {address.street}
+                {selectedAddress.street}
                 <br />
-                {address.city}, {address.state} {address.zip}
+                {selectedAddress.city}, {selectedAddress.state} {selectedAddress.zip}
                 <br />
                 U.S.A.
                 <strong>{shippingMethod}</strong>
@@ -529,7 +894,21 @@ export default function OrderPage({
               total={total}
               itemCount={itemCount}
             />
-            <button type="button" className="checkout-button" onClick={() => onNavigate("success")}>
+            <button
+              type="button"
+              className="checkout-button"
+              onClick={() =>
+                onComplete({
+                  itemCount,
+                  subtotal,
+                  shipping,
+                  shippingMethod,
+                  total,
+                  paymentMethod,
+                  address: selectedAddress,
+                })
+              }
+            >
               Place Order
             </button>
             <button type="button" className="checkout-back-link" onClick={() => setStep(3)}>

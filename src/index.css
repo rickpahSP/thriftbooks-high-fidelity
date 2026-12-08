@@ -1195,39 +1195,45 @@
 }
 
 .checkout-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
   margin-bottom: 22px;
 }
 
-.checkout-steps button {
+.checkout-steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-steps li {
+  display: flex;
   min-height: 38px;
+  align-items: center;
+  justify-content: center;
   padding: 6px 5px;
   color: #3e4743;
   font-size: 11px;
   font-weight: 700;
   background: #edf1ed;
   border-radius: 4px;
+  cursor: default;
 }
 
-.checkout-steps button span {
+.checkout-steps li span {
   margin-right: 3px;
   font-size: 10px;
 }
 
-.checkout-steps button.active {
+.checkout-steps li.active {
   color: #fff;
   background: var(--green-deep);
 }
 
-.checkout-steps button.complete {
+.checkout-steps li.complete {
   color: var(--green-dark);
   background: #e4f0e9;
-}
-
-.checkout-steps button:disabled {
-  cursor: default;
 }
 
 .checkout-cart-heading {
@@ -1305,6 +1311,28 @@
 
 .checkout-book-copy > b {
   font-size: 10px;
+}
+
+.checkout-book-copy label {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.checkout-book-copy select {
+  width: 100%;
+  min-width: 0;
+  min-height: 29px;
+  padding: 4px 7px;
+  color: #252a28;
+  font: inherit;
+  font-size: 10px;
+  background: #fff;
+  border: 1px solid #cfd8d3;
+  border-radius: 4px;
 }
 
 .cart-quantity {
@@ -1528,6 +1556,19 @@
   border-radius: 4px;
 }
 
+.checkout-form-card input[aria-invalid="true"],
+.checkout-form-card select[aria-invalid="true"] {
+  border-color: #b42318;
+  box-shadow: 0 0 0 2px rgb(180 35 24 / 0.12);
+}
+
+.field-error {
+  color: #a3211a;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .checkout-form-card .remember-login {
   display: flex;
   align-items: center;
@@ -1541,6 +1582,17 @@
   font-size: 10px;
   background: #f1f3f1;
   border: 1px solid #e0e4e1;
+  border-radius: 4px;
+}
+
+.checkout-error {
+  margin: 10px 0;
+  padding: 10px 12px;
+  color: #8a2525;
+  font-size: 11px;
+  line-height: 1.45;
+  background: #fff0f0;
+  border: 1px solid #e8bcbc;
   border-radius: 4px;
 }
 
@@ -1839,11 +1891,11 @@
     padding-left: 14px;
   }
 
-  .checkout-steps {
+  .checkout-steps ol {
     gap: 4px;
   }
 
-  .checkout-steps button {
+  .checkout-steps li {
     padding-right: 3px;
     padding-left: 3px;
     font-size: 10px;

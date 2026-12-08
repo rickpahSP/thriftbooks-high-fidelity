@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { primaryBook, type Book, type View } from "./data/books";
+import type { OrderReceipt } from "./data/order";
 import CollectiblesPage from "./pages/CollectiblesPage";
 import EditionsPage from "./pages/EditionsPage";
 import HomePage from "./pages/HomePage";
@@ -28,6 +29,7 @@ function getViewFromUrl(): View {
 export default function App() {
   const [view, setView] = useState<View>(getViewFromUrl);
   const [selectedBook, setSelectedBook] = useState<Book>(primaryBook);
+  const [lastOrder, setLastOrder] = useState<OrderReceipt | null>(null);
 
   useEffect(() => {
     const handlePopState = () => setView(getViewFromUrl());
@@ -45,6 +47,11 @@ export default function App() {
     setView(nextView);
   }
 
+  function completeOrder(receipt: OrderReceipt) {
+    setLastOrder(receipt);
+    navigate("success");
+  }
+
   return (
     <div className="app-shell">
       {
@@ -55,8 +62,8 @@ export default function App() {
           editions: <EditionsPage onNavigate={navigate} />,
           rewards: <RewardsPage onNavigate={navigate} />,
           wishlist: <WishListPage onNavigate={navigate} />,
-          order: <OrderPage onNavigate={navigate} />,
-          success: <SuccessPage onNavigate={navigate} />,
+          order: <OrderPage onNavigate={navigate} onComplete={completeOrder} />,
+          success: <SuccessPage onNavigate={navigate} receipt={lastOrder} />,
         }[view]
       }
     </div>

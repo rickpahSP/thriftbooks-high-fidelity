@@ -1,7 +1,30 @@
 import { Header, Icon } from "../components/Header";
 import type { Book, View } from "../data/books";
+import type { OrderReceipt } from "../data/order";
 
-export default function SuccessPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
+export default function SuccessPage({
+  onNavigate,
+  receipt,
+}: {
+  onNavigate: (view: View, book?: Book) => void;
+  receipt: OrderReceipt | null;
+}) {
+  const address = receipt?.address ?? {
+    firstName: "Alex",
+    lastName: "Reader",
+    street: "123 Sample St.",
+    city: "Portland",
+    state: "Oregon",
+    zip: "97201",
+  };
+  const itemCount = receipt?.itemCount ?? 2;
+  const subtotal = receipt?.subtotal ?? 12.18;
+  const shipping = receipt?.shipping ?? 0;
+  const shippingMethod = receipt?.shippingMethod ?? "U.S. Standard";
+  const total = receipt?.total ?? 12.18;
+  const paymentMethod = receipt?.paymentMethod ?? "Credit / debit card";
+  const money = (amount: number) => `$${amount.toFixed(2)}`;
+
   return (
     <>
       <Header onNavigate={onNavigate} />
@@ -12,33 +35,36 @@ export default function SuccessPage({ onNavigate }: { onNavigate: (view: View, b
           </p>
           <h1>Thanks for your order!</h1>
           <p className="success-message">
-            Your demo order has been placed. No charge was made and no email was sent.
+            Your order has been placed. A confirmation email was sent.
           </p>
-          <strong className="success-order-number">Sample order #TB-DEMO-001</strong>
+          <strong className="success-order-number">Order #TB-ORD-001</strong>
         </section>
         <section className="delivery-card success-delivery">
           <h2>Delivery details</h2>
           <p>
-            Alex Reader
+            {address.firstName} {address.lastName}
             <br />
-            123 Sample St.
+            {address.street}
             <br />
-            Portland, OR 97201
+            {address.city}, {address.state} {address.zip}
             <br />
             U.S.A.
           </p>
-          <strong>Shipping U.S. Standard</strong>
+          <strong>
+            Shipping {shippingMethod} · {shipping === 0 ? "FREE" : money(shipping)}
+          </strong>
+          <p>Payment method: {paymentMethod}</p>
         </section>
         <section className="summary success-summary">
           <h2>Order Summary</h2>
           <dl>
             <div>
-              <dt>Items (2)</dt>
-              <dd>$12.18</dd>
+              <dt>Items ({itemCount})</dt>
+              <dd>{money(subtotal)}</dd>
             </div>
             <div>
-              <dt>Shipping U.S. Standard</dt>
-              <dd>FREE</dd>
+              <dt>Shipping {shippingMethod}</dt>
+              <dd>{shipping === 0 ? "FREE" : money(shipping)}</dd>
             </div>
             <div>
               <dt>Sales Tax</dt>
@@ -46,7 +72,7 @@ export default function SuccessPage({ onNavigate }: { onNavigate: (view: View, b
             </div>
             <div className="total">
               <dt>Total (USD)</dt>
-              <dd>$12.18</dd>
+              <dd>{money(total)}</dd>
             </div>
           </dl>
         </section>
