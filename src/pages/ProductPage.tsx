@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
 import { books, type Book, type View } from "../data/books";
@@ -32,15 +32,81 @@ export default function ProductPage({
   const [qty, setQty] = useState(1);
   const [wishlisted, setWishlisted] = useState(false);
 
+  // Photo gallery & lightbox state
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+
   // Bottom section states
   const [showFullOverview, setShowFullOverview] = useState(true);
   const [activeTab, setActiveTab] = useState<"details" | "reviews" | "awards">("details");
   const [helpfulCounts, setHelpfulCounts] = useState<{ [key: number]: number }>({ 0: 0, 1: 0 });
 
+  // Sync format & condition when navigating back from EditionsPage or clicking another book
+  useEffect(() => {
+    setFormat(book.format || "Paperback");
+    setCondition(book.condition || "Good");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [book.isbn, book.format, book.condition]);
+
+  const gallerySlides = useMemo(
+    () => [
+      {
+        id: "front-cover",
+        label: "Front Cover",
+        caption: `${book.longTitle || book.title} · ${format}`,
+        src: book.cover,
+        filter: "none",
+      },
+      {
+        id: "exact-copy",
+        label: "Exact-Copy Inspection Photo",
+        caption: `${condition} condition · Verified clean pages & intact binding`,
+        src: book.cover,
+        filter: "contrast(1.04) saturate(0.92)",
+      },
+      {
+        id: "spine-edges",
+        label: "Spine & Page Edges",
+        caption: `ISBN ${book.isbn} · Light shelf wear noted on spine`,
+        src: book.cover,
+        filter: "sepia(0.14) contrast(1.02)",
+      },
+    ],
+    [book.cover, book.isbn, book.longTitle, book.title, condition, format],
+  );
+
+  // Keyboard navigation when lightbox is open
+  useEffect(() => {
+    if (photoIndex === null) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPhotoIndex(null);
+      } else if (event.key === "ArrowLeft") {
+        setPhotoIndex((prev) =>
+          prev === null ? null : (prev - 1 + gallerySlides.length) % gallerySlides.length,
+        );
+      } else if (event.key === "ArrowRight") {
+        setPhotoIndex((prev) => (prev === null ? null : (prev + 1) % gallerySlides.length));
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [photoIndex, gallerySlides.length]);
+
+  const prevPhoto = () =>
+    setPhotoIndex((prev) =>
+      prev === null ? 0 : (prev - 1 + gallerySlides.length) % gallerySlides.length,
+    );
+
+  const nextPhoto = () =>
+    setPhotoIndex((prev) => (prev === null ? 0 : (prev + 1) % gallerySlides.length));
+
   const selectedPrice = useMemo(() => {
+    if (book.condition === condition && book.format === format && book.price) {
+      return book.price;
+    }
     const conditionMatch = conditionOptions.find((option) => option.name === condition);
     return conditionMatch?.price ?? book.price;
-  }, [book.price, condition]);
+  }, [book.condition, book.format, book.price, condition, format]);
 
   const totalPrice = useMemo(() => {
     const unitPrice = Number.parseFloat(selectedPrice.replace(/[^0-9.]/g, "")) || 0;
@@ -73,16 +139,25 @@ export default function ProductPage({
         </section>
 
         <section className="product-card">
-          <BookCover book={book} className="product-cover" />
+          <button
+            type="button"
+            className="cover-zoom-trigger"
+            onClick={() => setPhotoIndex(0)}
+            aria-label="View book photos"
+          >
+            <BookCover book={book} className="product-cover" />
+            <span className="zoom-badge">1 / {gallerySlides.length}</span>
+          </button>
+
           <div>
-            <h1>{book.title}</h1>
+            <h1>{book.longTitle || book.title}</h1>
             <p className="subtitle">(Book #1 in the Harry Potter Series)</p>
             <p className="author">By {book.author}</p>
             <p className="stock-alert">Almost Gone, Only 1 Left!</p>
             <p className="main-price">
               {selectedPrice} <span>{condition}</span>
             </p>
-            <p className="meta">Scholastic paperback edition · 1999</p>
+            <p className="meta">Scholastic {format.toLowerCase()} edition · 1999</p>
             <p className="meta">ISBN {book.isbn}</p>
             <p className="rating">3.5 out of 5 · 27 reviews</p>
           </div>
@@ -110,7 +185,18 @@ export default function ProductPage({
         </section>
 
         <section className="copy-card">
-          <div className="copy-photo">Exact-copy photo placeholder</div>
+          <button
+            type="button"
+            className="copy-photo copy-photo--clickable"
+            onClick={() => setPhotoIndex(1)}
+            aria-label="Inspect exact-copy photos"
+          >
+            <div className="collectible-cover-wrap">
+              <BookCover book={book} className="copy-photo-cover" />
+              <span className="zoom-badge">1 / {gallerySlides.length}</span>
+            </div>
+            <small>Tap photo to inspect all {gallerySlides.length} angles</small>
+          </button>
           <h2>Ex-library copy</h2>
           <p>
             A copy that has been read, but remains in clean condition. All pages and covers are
@@ -414,6 +500,77 @@ export default function ProductPage({
         </div>
       </div>
 
+      {/* PHOTO GALLERY SLIDER LIGHTBOX */}
+      {photoIndex !== null && (
+        <section
+          className="photo-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Book photo gallery"
+          onClick={() => setPhotoIndex(null)}
+        >
+          <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-header">
+              <span>
+                {photoIndex + 1} of {gallerySlides.length} · {gallerySlides[photoIndex].label}
+              </span>
+              <button
+                type="button"
+                className="lightbox-close"
+                onClick={() => setPhotoIndex(null)}
+                aria-label="Close gallery"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="lightbox-stage">
+              <button
+                type="button"
+                className="lightbox-arrow lightbox-arrow--prev"
+                onClick={prevPhoto}
+                aria-label="Previous photo"
+              >
+                ‹
+              </button>
+
+              <div className="lightbox-image-frame">
+                <img
+                  src={gallerySlides[photoIndex].src}
+                  alt={gallerySlides[photoIndex].label}
+                  style={{ filter: gallerySlides[photoIndex].filter }}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="lightbox-arrow lightbox-arrow--next"
+                onClick={nextPhoto}
+                aria-label="Next photo"
+              >
+                ›
+              </button>
+            </div>
+
+            <p className="lightbox-caption">{gallerySlides[photoIndex].caption}</p>
+
+            <div className="lightbox-dots" role="tablist" aria-label="Select photo">
+              {gallerySlides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={photoIndex === index}
+                  aria-label={slide.label}
+                  className={photoIndex === index ? "active" : ""}
+                  onClick={() => setPhotoIndex(index)}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {showPicker && (
         <section className="picker-overlay" role="dialog" aria-modal="true">
           <div className="picker-card">
@@ -477,7 +634,7 @@ export default function ProductPage({
             <h2>About Our Conditions</h2>
 
             <article className="condition-info-highlight">
-              <strong>Selected grade: Good</strong>
+              <strong>Selected grade: {condition}</strong>
               <p>
                 All pages and covers are intact. Expect possible spine wear, light notes,
                 highlighting, or library labels.
