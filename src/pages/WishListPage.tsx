@@ -1,36 +1,24 @@
 import { useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
-import { books as initialBooks, type Book, type View } from "../data/books";
+import { books, type Book, type View } from "../data/books";
 
 export default function WishListPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
   const [layout, setLayout] = useState<"list" | "grid">("list");
-  const [items, setItems] = useState<Book[]>(initialBooks);
   const [selected, setSelected] = useState<number[]>([]);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-
   const toggle = (index: number) =>
-    setSelected((prev) =>
-      prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index],
+    setSelected((items) =>
+      items.includes(index) ? items.filter((item) => item !== index) : [...items, index],
     );
-
-  const handleConfirmRemove = () => {
-    setItems((prev) => prev.filter((_, idx) => !selected.includes(idx)));
-    setSelected([]);
-    setShowConfirm(false);
-    setShowToast(true);
-  };
-
   return (
     <>
       <Header onNavigate={onNavigate} showBack />
-      <main className="wishlist-page" style={{ position: "relative" }}>
+      <main className="wishlist-page">
         <div className="page-heading">
           <div>
             <span className="eyebrow">Saved for later</span>
             <h1>Wish List</h1>
-            <p>{items.length} saved products</p>
+            <p>{books.length} saved products</p>
           </div>
           <button
             className="view-toggle"
@@ -40,10 +28,9 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
             <Icon name={layout} /> <span>{layout === "list" ? "List" : "Grid"}</span>
           </button>
         </div>
-
         <div className={`wishlist-products wishlist-products--${layout}`}>
-          {items.map((book, index) => (
-            <article className="wishlist-item" key={book.isbn}>
+          {books.map((book, index) => (
+            <article className="wishlist-item" key={book.title}>
               <label className="product-select">
                 <input
                   type="checkbox"
@@ -75,146 +62,23 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
             </article>
           ))}
         </div>
-
-        {/* High-Contrast Confirmation Modal */}
-        {showConfirm && (
-          <div
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 50,
-              display: "grid",
-              placeItems: "center",
-              padding: "20px",
-              background: "rgba(6, 35, 32, 0.72)",
-              backdropFilter: "blur(2px)",
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                maxWidth: "360px",
-                padding: "24px",
-                background: "#ffffff",
-                color: "#063e39",
-                borderRadius: "12px",
-                border: "2px solid #063e39",
-                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.35)",
-              }}
-            >
-              <h2
-                style={{
-                  fontFamily: '"Libre Franklin", sans-serif',
-                  fontSize: "20px",
-                  fontWeight: 800,
-                  marginBottom: "8px",
-                }}
-              >
-                Remove from Wish List?
-              </h2>
-              <p
-                style={{
-                  fontSize: "14px",
-                  lineHeight: 1.5,
-                  color: "#40504c",
-                  marginBottom: "22px",
-                }}
-              >
-                Are you sure you want to remove{" "}
-                <strong>
-                  {selected.length} {selected.length === 1 ? "book" : "books"}
-                </strong>{" "}
-                from your saved list?
-              </p>
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-                <button
-                  type="button"
-                  onClick={() => setShowConfirm(false)}
-                  style={{
-                    padding: "10px 16px",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    color: "#063e39",
-                    background: "#eef2ee",
-                    borderRadius: "6px",
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmRemove}
-                  style={{
-                    padding: "10px 18px",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    color: "#ffffff",
-                    background: "#b91c1c",
-                    borderRadius: "6px",
-                  }}
-                >
-                  Yes, Remove
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Small Toast Popup after Removal */}
-        {showToast && (
-          <div
-            style={{
-              position: "fixed",
-              bottom: "92px",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 40,
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "12px 18px",
-              background: "#18322d",
-              color: "#ffffff",
-              fontSize: "13px",
-              fontWeight: 600,
-              borderRadius: "8px",
-              boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span>Books removed.</span>
-            <span
-              style={{
-                color: "#a5ce3a",
-                textDecoration: "underline",
-                cursor: "pointer",
-                fontWeight: 700,
-              }}
-            >
-              Redo
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowToast(false)}
-              aria-label="Dismiss notification"
-              style={{
-                marginLeft: "4px",
-                color: "#bfd5d0",
-                fontSize: "16px",
-                lineHeight: 1,
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-
         <div className="wishlist-footer">
           <span>
             <strong>{selected.length}</strong> selected
           </span>
           <div>
+            <button disabled={!selected.length}>Remove</button>
+            <button disabled={!selected.length}>Move</button>
             <button
+              className="primary"
               disabled={!selected.length}
-              onClick={() => {
-                setShowToast(false);
+              onClick={() => onNavigate("order")}
+            >
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
