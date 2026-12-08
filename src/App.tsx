@@ -3,6 +3,7 @@ import { CartProvider, useCart } from "./context/CartContext";
 import { primaryBook, type Book, type View } from "./data/books";
 import type { OrderReceipt } from "./data/order";
 import CollectiblesPage from "./pages/CollectiblesPage";
+import BenefitsPage from "./pages/BenefitsPage";
 import EditionsPage from "./pages/EditionsPage";
 import HomePage from "./pages/HomePage";
 import OrderPage from "./pages/OrderPage";
@@ -17,6 +18,7 @@ const views: View[] = [
   "collectibles",
   "editions",
   "rewards",
+  "benefits",
   "wishlist",
   "order",
   "success",
@@ -64,6 +66,7 @@ function AppContent() {
           collectibles: <CollectiblesPage onNavigate={navigate} book={selectedBook} />,
           editions: <EditionsPage onNavigate={navigate} />,
           rewards: <RewardsPage onNavigate={navigate} />,
+          benefits: <BenefitsPage onNavigate={navigate} />,
           wishlist: <WishListPage onNavigate={navigate} />,
           order: <OrderPage onNavigate={navigate} onComplete={completeOrder} />,
           success: <SuccessPage onNavigate={navigate} receipt={lastOrder} />,
