@@ -91,12 +91,36 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
 function Logo({ onClick }: { onClick: () => void }) {
   return (
     <button className="logo" onClick={onClick} aria-label="ThriftBooks home">
-      <svg viewBox="0 0 40 34" aria-hidden="true">
-        <path d="M20 29C15 20 9 16 3 16V4c7 0 13 3 17 9 4-6 10-9 17-9v12c-6 0-12 4-17 13Z" />
-        <path d="M20 13v16" />
+      <svg
+        viewBox="0 0 369 400"
+        width="28"
+        height="30"
+        aria-hidden="true"
+        style={{ fill: "#ffffff", stroke: "none" }}
+      >
+        {/* Left leaning book */}
+        <g transform="translate(63, 31) rotate(10.05)">
+          <rect x="0" y="0" width="78" height="108" rx="3" />
+          <rect x="0" y="121" width="78" height="232" rx="3" />
+        </g>
+
+        {/* Center upright book */}
+        <g transform="translate(138, 2)">
+          <rect x="0" y="0" width="110" height="284" rx="3" />
+          <rect x="0" y="297" width="110" height="20" rx="2" />
+          <rect x="0" y="330" width="110" height="20" rx="2" />
+          <rect x="0" y="363" width="110" height="35" rx="3" />
+        </g>
+
+        {/* Right leaning book with notch */}
+        <g transform="translate(275, 114) rotate(-8.6)">
+          <rect x="0" y="0" width="50" height="46" rx="3" />
+          <rect x="24" y="46" width="26" height="22" />
+          <rect x="0" y="68" width="50" height="218" rx="3" />
+        </g>
       </svg>
       <span>
-        <b>Thrift</b>Books
+        thrift<b>books</b>
       </span>
     </button>
   );
