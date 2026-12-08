@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
-import type { Book, View } from "../data/books";
+import { books, type Book, type View } from "../data/books";
 
 const formatOptions = [
   { name: "Hardcover", price: "$17.49" },
@@ -27,14 +27,41 @@ export default function ProductPage({
 }) {
   const [showPicker, setShowPicker] = useState(false);
   const [showConditionInfo, setShowConditionInfo] = useState(false);
-  const [format, setFormat] = useState("Paperback");
-  const [condition, setCondition] = useState("Good");
+  const [format, setFormat] = useState(book.format || "Paperback");
+  const [condition, setCondition] = useState(book.condition || "Good");
   const [qty, setQty] = useState(1);
+  const [wishlisted, setWishlisted] = useState(false);
+
+  // Bottom section states
+  const [showFullOverview, setShowFullOverview] = useState(true);
+  const [activeTab, setActiveTab] = useState<"details" | "reviews" | "awards">("details");
+  const [helpfulCounts, setHelpfulCounts] = useState<{ [key: number]: number }>({ 0: 0, 1: 0 });
 
   const selectedPrice = useMemo(() => {
     const conditionMatch = conditionOptions.find((option) => option.name === condition);
     return conditionMatch?.price ?? book.price;
   }, [book.price, condition]);
+
+  const totalPrice = useMemo(() => {
+    const unitPrice = Number.parseFloat(selectedPrice.replace(/[^0-9.]/g, "")) || 0;
+    return `$${(unitPrice * qty).toFixed(2)}`;
+  }, [selectedPrice, qty]);
+
+  const otherBooks = useMemo(() => {
+    const filtered = books.filter((b) => b.isbn !== book.isbn);
+    return filtered.length > 0 ? filtered : books;
+  }, [book.isbn]);
+
+  const frequentlyBoughtBooks = otherBooks.slice(0, 2);
+  const recommendedBooks =
+    otherBooks.slice(2, 4).length >= 2 ? otherBooks.slice(2, 4) : otherBooks.slice(0, 2);
+
+  const handleHelpful = (index: number) => {
+    setHelpfulCounts((prev) => ({
+      ...prev,
+      [index]: (prev[index] || 0) + 1,
+    }));
+  };
 
   return (
     <>
@@ -51,6 +78,7 @@ export default function ProductPage({
             <h1>{book.title}</h1>
             <p className="subtitle">(Book #1 in the Harry Potter Series)</p>
             <p className="author">By {book.author}</p>
+            <p className="stock-alert">Almost Gone, Only 1 Left!</p>
             <p className="main-price">
               {selectedPrice} <span>{condition}</span>
             </p>
@@ -91,64 +119,300 @@ export default function ProductPage({
           <p className="copy-tag">Condition includes photo</p>
         </section>
 
-        <section className="qty-row">
-          <label htmlFor="qty">Qty:</label>
-          <select id="qty" value={qty} onChange={(event) => setQty(Number(event.target.value))}>
-            <option value={1}>1</option>
-            <option value={2}>2</option>
-            <option value={3}>3</option>
-          </select>
-          <strong>Almost Gone, Only 1 Left!</strong>
-        </section>
-
         <section className="selection-summary">
           <strong>Your selection</strong>
           <p>
-            {format} · {condition} · ISBN {book.isbn} · Qty {qty} · {selectedPrice}
+            {format} · {condition} · ISBN {book.isbn} · Qty {qty} · {totalPrice}
           </p>
         </section>
 
-        <button className="add-cart" onClick={() => onNavigate("order", book)}>
-          Add to Cart
-        </button>
-        <button className="wish-link" onClick={() => onNavigate("wishlist")}>
-          Add to Wish List
-        </button>
-
-        <button className="extra-link" onClick={() => onNavigate("collectibles", book)}>
-          Collectibles from $19.00
-        </button>
-        <button className="extra-link" onClick={() => onNavigate("editions", book)}>
-          See All 4 Editions from $3.79
-        </button>
-
+        {/* BOOK OVERVIEW */}
         <section className="overview-section">
           <h2>Book Overview</h2>
           <p>
-            Harry Potter has never been the star of a Quidditch team, scoring points while riding a
-            broom far above the ground. He knows no spells and has never helped to hatch a dragon.
+            {showFullOverview
+              ? "Harry Potter has never been the star of a Quidditch team, scoring points while riding a broom far above the ground. He knows no spells, has never helped to hatch a dragon, and has never worn a cloak of invisibility. All he knows is a miserable life with the Dursleys, his horrible aunt and uncle, and their son Dudley."
+              : "Harry Potter has never been the star of a Quidditch team, scoring points while riding a broom far above the ground. He knows no spells and has never helped to hatch a dragon."}
           </p>
-          <a href="#">Read Full Overview</a>
+          <button
+            type="button"
+            className="overview-toggle"
+            onClick={() => setShowFullOverview((prev) => !prev)}
+          >
+            {showFullOverview ? "Show Less" : "Read Full Overview"}
+          </button>
+
+          <div className="overview-tabs-box">
+            <div className="overview-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "details"}
+                className={activeTab === "details" ? "active" : ""}
+                onClick={() => setActiveTab("details")}
+              >
+                Edition Details
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "reviews"}
+                className={activeTab === "reviews" ? "active" : ""}
+                onClick={() => setActiveTab("reviews")}
+              >
+                Professional Reviews
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "awards"}
+                className={activeTab === "awards" ? "active" : ""}
+                onClick={() => setActiveTab("awards")}
+              >
+                Awards
+              </button>
+            </div>
+
+            <div className="overview-tab-panel">
+              {activeTab === "details" && (
+                <dl className="edition-specs">
+                  <div>
+                    <dt>Format:</dt>
+                    <dd>{format}</dd>
+                  </div>
+                  <div>
+                    <dt>Language:</dt>
+                    <dd>English</dd>
+                  </div>
+                  <div>
+                    <dt>ISBN:</dt>
+                    <dd>{book.isbn}</dd>
+                  </div>
+                  <div>
+                    <dt>Publication year:</dt>
+                    <dd>1999</dd>
+                  </div>
+                </dl>
+              )}
+
+              {activeTab === "reviews" && (
+                <div className="tab-text-content">
+                  <p>
+                    <strong>Publishers Weekly:</strong> "A thoroughly enchanting debut that weaves
+                    humor, suspense, and heart into an unforgettable boarding-school fantasy."
+                  </p>
+                </div>
+              )}
+
+              {activeTab === "awards" && (
+                <div className="tab-text-content">
+                  <ul className="awards-list">
+                    <li>Nestlé Smarties Book Prize (Gold Medal)</li>
+                    <li>British Book Award for Children's Book of the Year</li>
+                    <li>ALA Notable Book for Children</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
         </section>
 
-        <section className="review-section">
+        {/* CUSTOMER REVIEWS */}
+        <section className="review-box-section">
           <div className="review-title">
             <h2>Customer Reviews</h2>
-            <a href="#">Write a Review</a>
+            <a href="#write-review" onClick={(e) => e.preventDefault()}>
+              Write a Review
+            </a>
           </div>
-          <p className="rating">3.5 out of 5 · 333 customer ratings · 27 reviews</p>
-          <article>
-            <h3>4 out of 5 · Got it</h3>
-            <p>By Aliyah W · March 24, 2025</p>
-            <p>Received Philosopher's Stone.</p>
+
+          <div className="rating-summary-row">
+            <span className="rating-badge">
+              <span className="wireframe-box-icon" aria-hidden="true">
+                ☒
+              </span>{" "}
+              3.5 out of 5
+            </span>
+            <span className="rating-counts">323 customer ratings · 27 reviews</span>
+          </div>
+
+          <article className="review-item">
+            <h3>
+              <span className="wireframe-box-icon" aria-hidden="true">
+                ☒
+              </span>{" "}
+              4 out of 5 &nbsp; Got it
+            </h3>
+            <p className="review-meta">
+              By Aliyah W · March 24, 2025{" "}
+              <span className="verified-badge">Verified Purchase</span>
+            </p>
+            <p className="review-body">Received Philosopher's Stone</p>
+            <div className="review-actions">
+              <button type="button" onClick={() => handleHelpful(0)}>
+                <span className="wireframe-box-icon" aria-hidden="true">
+                  ⊞
+                </span>{" "}
+                Helpful ({helpfulCounts[0]})
+              </button>
+              <button type="button">
+                <span className="wireframe-box-icon" aria-hidden="true">
+                  ⊞
+                </span>{" "}
+                Report
+              </button>
+            </div>
           </article>
-          <article>
-            <h3>5 out of 5 · I LOVE harry potter</h3>
-            <p>By munirah · March 16, 2025</p>
-            <p>I've watched and rewatched all the movies so I was very excited to make this purchase.</p>
+
+          <article className="review-item">
+            <h3>
+              <span className="wireframe-box-icon" aria-hidden="true">
+                ☒
+              </span>{" "}
+              5 out of 5 &nbsp; i LOVE harry potter
+            </h3>
+            <p className="review-meta">
+              By munirah · March 16, 2025{" "}
+              <span className="verified-badge">Verified Purchase</span>
+            </p>
+            <p className="review-body">
+              i’ve watched and rewatched all of the harry potter movies so i was very excited to
+              make this purchase. the book overall is good no writing in it, it’s a bit dirty but
+              nothing i can’t handle. overall the book is in good condition just missing the dust
+              cover as mentioned.
+            </p>
+            <div className="review-actions">
+              <button type="button" onClick={() => handleHelpful(1)}>
+                <span className="wireframe-box-icon" aria-hidden="true">
+                  ⊞
+                </span>{" "}
+                Helpful ({helpfulCounts[1]})
+              </button>
+              <button type="button">
+                <span className="wireframe-box-icon" aria-hidden="true">
+                  ⊞
+                </span>{" "}
+                Report
+              </button>
+            </div>
           </article>
         </section>
+
+        {/* EXPLORE MORE */}
+        <section className="explore-more-section">
+          <h2>Explore More</h2>
+          <div className="frequently-bought-list">
+            {frequentlyBoughtBooks.map((item) => (
+              <button
+                key={item.isbn}
+                type="button"
+                className="frequently-bought-card"
+                onClick={() => onNavigate("product", item)}
+              >
+                <div className="fb-cover-wrap">
+                  <BookCover book={item} />
+                </div>
+                <div className="fb-info">
+                  <strong>Frequently bought together</strong>
+                  <span>{item.longTitle || item.title}</span>
+                  <b>from: {item.price}</b>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* YOU MIGHT ALSO ENJOY */}
+        <section className="also-enjoy-section">
+          <h2>You Might Also Enjoy</h2>
+          <div className="also-enjoy-grid">
+            {recommendedBooks.map((item) => (
+              <button
+                key={item.isbn}
+                type="button"
+                className="also-enjoy-card"
+                onClick={() => onNavigate("product", item)}
+              >
+                <div className="ae-cover-wrap">
+                  <BookCover book={item} />
+                </div>
+                <div className="ae-info">
+                  <strong>{item.longTitle || item.title}</strong>
+                  <span>{item.author}</span>
+                  <b>from: {item.price}</b>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
       </main>
+
+      {/* STICKY BOTTOM ACTION BAR */}
+      <div className="sticky-product-bar" role="region" aria-label="Purchase actions">
+        <div className="sticky-links-row">
+          <button type="button" onClick={() => onNavigate("collectibles", book)}>
+            Collectibles from $19.00
+          </button>
+          <button type="button" onClick={() => onNavigate("editions", book)}>
+            See All 4 Editions from $3.79
+          </button>
+        </div>
+
+        <div className="sticky-main-row">
+          <div className="sticky-qty-stepper" role="group" aria-label="Quantity">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              disabled={qty <= 1}
+              onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+            >
+              −
+            </button>
+            <span aria-live="polite">{qty}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              disabled={qty >= 10}
+              onClick={() => setQty((prev) => Math.min(10, prev + 1))}
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="sticky-add-cart"
+            onClick={() => onNavigate("order", book)}
+          >
+            Add to Cart · {totalPrice}
+          </button>
+
+          <button
+            type="button"
+            className={`sticky-wishlist-btn ${wishlisted ? "is-saved" : ""}`}
+            aria-label={wishlisted ? "Saved to Wish List" : "Add to Wish List"}
+            title="Wish List"
+            onClick={() => {
+              setWishlisted((prev) => !prev);
+              onNavigate("wishlist");
+            }}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill={wishlisted ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
       {showPicker && (
         <section className="picker-overlay" role="dialog" aria-modal="true">
@@ -195,7 +459,12 @@ export default function ProductPage({
       )}
 
       {showConditionInfo && (
-        <section className="condition-info-modal" role="dialog" aria-modal="true" aria-label="About Our Conditions">
+        <section
+          className="condition-info-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="About Our Conditions"
+        >
           <div className="condition-info-panel">
             <button
               className="condition-info-close"
