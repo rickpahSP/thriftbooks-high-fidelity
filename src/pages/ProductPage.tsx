@@ -183,6 +183,73 @@ export default function ProductPage({
           <button>Learn More</button>
         </section>
 
+        {/* FLOATING / STICKY PURCHASE ACTION BAR */}
+        <div className="sticky-product-bar" role="region" aria-label="Purchase actions">
+          <div className="sticky-links-row">
+            <button type="button" onClick={() => onNavigate("collectibles", book)}>
+              Collectibles from $19.00
+            </button>
+            <button type="button" onClick={() => onNavigate("editions", book)}>
+              See All 4 Editions from $3.79
+            </button>
+          </div>
+
+          <div className="sticky-main-row">
+            <div className="sticky-qty-stepper" role="group" aria-label="Quantity">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={qty <= 1}
+                onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+              >
+                −
+              </button>
+              <span aria-live="polite">{qty}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                disabled={qty >= 10}
+                onClick={() => setQty((prev) => Math.min(10, prev + 1))}
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="sticky-add-cart"
+              onClick={() => onNavigate("order", book)}
+            >
+              Add to Cart · {totalPrice}
+            </button>
+
+            <button
+              type="button"
+              className={`sticky-wishlist-btn ${wishlisted ? "is-saved" : ""}`}
+              aria-label={wishlisted ? "Saved to Wish List" : "Add to Wish List"}
+              title="Wish List"
+              onClick={() => {
+                setWishlisted((prev) => !prev);
+                onNavigate("wishlist");
+              }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill={wishlisted ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <section className="product-card">
           <button
             type="button"
@@ -478,73 +545,6 @@ export default function ProductPage({
           </div>
         </section>
       </main>
-
-      {/* FLOATING BOTTOM ACTION BAR */}
-      <div className="sticky-product-bar" role="region" aria-label="Purchase actions">
-        <div className="sticky-links-row">
-          <button type="button" onClick={() => onNavigate("collectibles", book)}>
-            Collectibles from $19.00
-          </button>
-          <button type="button" onClick={() => onNavigate("editions", book)}>
-            See All 4 Editions from $3.79
-          </button>
-        </div>
-
-        <div className="sticky-main-row">
-          <div className="sticky-qty-stepper" role="group" aria-label="Quantity">
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              disabled={qty <= 1}
-              onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-            >
-              −
-            </button>
-            <span aria-live="polite">{qty}</span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              disabled={qty >= 10}
-              onClick={() => setQty((prev) => Math.min(10, prev + 1))}
-            >
-              +
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="sticky-add-cart"
-            onClick={() => onNavigate("order", book)}
-          >
-            Add to Cart · {totalPrice}
-          </button>
-
-          <button
-            type="button"
-            className={`sticky-wishlist-btn ${wishlisted ? "is-saved" : ""}`}
-            aria-label={wishlisted ? "Saved to Wish List" : "Add to Wish List"}
-            title="Wish List"
-            onClick={() => {
-              setWishlisted((prev) => !prev);
-              onNavigate("wishlist");
-            }}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill={wishlisted ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-          </button>
-        </div>
-      </div>
 
       {/* PHOTO GALLERY SLIDER LIGHTBOX */}
       {photoIndex !== null && (

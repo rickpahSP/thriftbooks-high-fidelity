@@ -1946,13 +1946,13 @@
 @media (min-height: 1100px) {
   .sticky-product-bar {
     position: sticky;
-    top: 8px;
+    top: 12px;
     bottom: auto;
     left: auto;
     transform: none;
     width: calc(100% - 44px);
     max-width: none;
-    margin: 12px 22px 0;
+    margin: 14px 22px 0;
   }
 
   .product-page {
@@ -2762,4 +2762,4 @@
   .collectible-tags {
     grid-template-columns: 1fr 1fr;
   }
-}
+} 
