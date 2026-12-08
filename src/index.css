@@ -1985,9 +1985,18 @@
 }
 
 @media (max-width: 560px) {
+  .app-shell {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   .checkout-flow,
   .checkout-success {
     width: 100%;
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
     padding-right: 14px;
     padding-left: 14px;
   }
