@@ -91,7 +91,13 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
 function Logo({ onClick }: { onClick: () => void }) {
   return (
     <button className="logo" onClick={onClick} aria-label="ThriftBooks home">
-      <img src="/assets/thriftbook_logo.jpeg" alt="" />
+      <svg viewBox="0 0 40 34" aria-hidden="true">
+        <path d="M20 29C15 20 9 16 3 16V4c7 0 13 3 17 9 4-6 10-9 17-9v12c-6 0-12 4-17 13Z" />
+        <path d="M20 13v16" />
+      </svg>
+      <span>
+        <b>Thrift</b>Books
+      </span>
     </button>
   );
 }
