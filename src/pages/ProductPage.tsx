@@ -18,6 +18,52 @@ const conditionOptions = [
   { name: "New", price: "$13.87" },
 ];
 
+const conditionMedia: Record<
+  string,
+  {
+    image: string;
+    heading: string;
+    description: string;
+    caption: string;
+  }
+> = {
+  New: {
+    image: "./assets/HPSS(LikeNew).png",
+    heading: "Brand-new copy",
+    description:
+      "A brand-new, unused, unread copy in perfect condition with crisp corners and an uncreased spine.",
+    caption: "New / Mint condition · Unread copy with crisp corners & uncreased spine",
+  },
+  "Like New": {
+    image: "./assets/HPSS(LikeNew).png",
+    heading: "Like New copy",
+    description:
+      "An apparently unread copy in excellent condition. Dust cover is intact and pages are clean and unmarked.",
+    caption: "Like New condition · Sharp corners, uncreased spine & clean pages",
+  },
+  "Very Good": {
+    image: "./assets/HPSS(VeryGood).png",
+    heading: "Very Good copy",
+    description:
+      "A copy that has been read, but remains in excellent condition. Faint spine creasing with clean, unmarred pages.",
+    caption: "Very Good condition · Light vertical spine crease & clean unmarked pages",
+  },
+  Good: {
+    image: "./assets/HPSS(AverageUsed).png",
+    heading: "Ex-library copy (Good)",
+    description:
+      "A copy that has been read, but remains in clean condition. All pages and covers are intact. The spine may show signs of wear.",
+    caption: "Good / Ex-library condition · Intact pages, spine creases & library barcode label",
+  },
+  Acceptable: {
+    image: "./assets/HPSS(Acceptable).png",
+    heading: "Reading copy (Acceptable)",
+    description:
+      "A readable copy with all pages intact. Shows heavy wear including cover tape reinforcement, creased spine, and margin notes.",
+    caption: "Acceptable condition · Heavy reading wear, cover edge tape & margin notes",
+  },
+};
+
 export default function ProductPage({
   book,
   onNavigate,
@@ -47,31 +93,48 @@ export default function ProductPage({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [book.isbn, book.format, book.condition]);
 
+  const activeConditionInfo = conditionMedia[condition] ?? conditionMedia.Good;
+
   const gallerySlides = useMemo(
     () => [
       {
         id: "front-cover",
-        label: "Front Cover",
+        label: "Publisher Cover Art",
         caption: `${book.longTitle || book.title} · ${format}`,
         src: book.cover,
-        filter: "none",
       },
       {
-        id: "exact-copy",
-        label: "Exact-Copy Inspection Photo",
-        caption: `${condition} condition · Verified clean pages & intact binding`,
-        src: book.cover,
-        filter: "contrast(1.04) saturate(0.92)",
+        id: "selected-condition",
+        label: `Selected Copy (${condition})`,
+        caption: activeConditionInfo.caption,
+        src: activeConditionInfo.image,
       },
       {
-        id: "spine-edges",
-        label: "Spine & Page Edges",
-        caption: `ISBN ${book.isbn} · Light shelf wear noted on spine`,
-        src: book.cover,
-        filter: "sepia(0.14) contrast(1.02)",
+        id: "grade-like-new",
+        label: "Condition Reference: Like New",
+        caption: conditionMedia["Like New"].caption,
+        src: conditionMedia["Like New"].image,
+      },
+      {
+        id: "grade-very-good",
+        label: "Condition Reference: Very Good",
+        caption: conditionMedia["Very Good"].caption,
+        src: conditionMedia["Very Good"].image,
+      },
+      {
+        id: "grade-good",
+        label: "Condition Reference: Good",
+        caption: conditionMedia.Good.caption,
+        src: conditionMedia.Good.image,
+      },
+      {
+        id: "grade-acceptable",
+        label: "Condition Reference: Acceptable",
+        caption: conditionMedia.Acceptable.caption,
+        src: conditionMedia.Acceptable.image,
       },
     ],
-    [book.cover, book.isbn, book.longTitle, book.title, condition, format],
+    [activeConditionInfo, book.cover, book.longTitle, book.title, condition, format],
   );
 
   // Keyboard navigation when lightbox is open
@@ -189,19 +252,20 @@ export default function ProductPage({
             type="button"
             className="copy-photo copy-photo--clickable"
             onClick={() => setPhotoIndex(1)}
-            aria-label="Inspect exact-copy photos"
+            aria-label="Inspect exact-copy condition photos"
           >
             <div className="collectible-cover-wrap">
-              <BookCover book={book} className="copy-photo-cover" />
-              <span className="zoom-badge">1 / {gallerySlides.length}</span>
+              <img
+                src={activeConditionInfo.image}
+                alt={`${book.title} in ${condition} condition`}
+                className="copy-photo-cover"
+              />
+              <span className="zoom-badge">2 / {gallerySlides.length}</span>
             </div>
-            <small>Tap photo to inspect all {gallerySlides.length} angles</small>
+            <small>Tap photo to inspect all {gallerySlides.length} condition photos</small>
           </button>
-          <h2>Ex-library copy</h2>
-          <p>
-            A copy that has been read, but remains in clean condition. All pages and covers are
-            intact. The spine may show signs of wear.
-          </p>
+          <h2>{activeConditionInfo.heading}</h2>
+          <p>{activeConditionInfo.description}</p>
           <p className="copy-tag">Condition includes photo</p>
         </section>
 
@@ -431,74 +495,74 @@ export default function ProductPage({
             ))}
           </div>
         </section>
-
-        {/* STICKY BOTTOM ACTION BAR (Inside <main> for Google Sites sticky support) */}
-        <div className="sticky-product-bar" role="region" aria-label="Purchase actions">
-          <div className="sticky-links-row">
-            <button type="button" onClick={() => onNavigate("collectibles", book)}>
-              Collectibles from $19.00
-            </button>
-            <button type="button" onClick={() => onNavigate("editions", book)}>
-              See All 4 Editions from $3.79
-            </button>
-          </div>
-
-          <div className="sticky-main-row">
-            <div className="sticky-qty-stepper" role="group" aria-label="Quantity">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={qty <= 1}
-                onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-              >
-                −
-              </button>
-              <span aria-live="polite">{qty}</span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                disabled={qty >= 10}
-                onClick={() => setQty((prev) => Math.min(10, prev + 1))}
-              >
-                +
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="sticky-add-cart"
-              onClick={() => onNavigate("order", book)}
-            >
-              Add to Cart · {totalPrice}
-            </button>
-
-            <button
-              type="button"
-              className={`sticky-wishlist-btn ${wishlisted ? "is-saved" : ""}`}
-              aria-label={wishlisted ? "Saved to Wish List" : "Add to Wish List"}
-              title="Wish List"
-              onClick={() => {
-                setWishlisted((prev) => !prev);
-                onNavigate("wishlist");
-              }}
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill={wishlisted ? "currentColor" : "none"}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-            </button>
-          </div>
-        </div>
       </main>
+
+      {/* FLOATING BOTTOM ACTION BAR */}
+      <div className="sticky-product-bar" role="region" aria-label="Purchase actions">
+        <div className="sticky-links-row">
+          <button type="button" onClick={() => onNavigate("collectibles", book)}>
+            Collectibles from $19.00
+          </button>
+          <button type="button" onClick={() => onNavigate("editions", book)}>
+            See All 4 Editions from $3.79
+          </button>
+        </div>
+
+        <div className="sticky-main-row">
+          <div className="sticky-qty-stepper" role="group" aria-label="Quantity">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              disabled={qty <= 1}
+              onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+            >
+              −
+            </button>
+            <span aria-live="polite">{qty}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              disabled={qty >= 10}
+              onClick={() => setQty((prev) => Math.min(10, prev + 1))}
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="sticky-add-cart"
+            onClick={() => onNavigate("order", book)}
+          >
+            Add to Cart · {totalPrice}
+          </button>
+
+          <button
+            type="button"
+            className={`sticky-wishlist-btn ${wishlisted ? "is-saved" : ""}`}
+            aria-label={wishlisted ? "Saved to Wish List" : "Add to Wish List"}
+            title="Wish List"
+            onClick={() => {
+              setWishlisted((prev) => !prev);
+              onNavigate("wishlist");
+            }}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill={wishlisted ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
       {/* PHOTO GALLERY SLIDER LIGHTBOX */}
       {photoIndex !== null && (
@@ -538,7 +602,6 @@ export default function ProductPage({
                 <img
                   src={gallerySlides[photoIndex].src}
                   alt={gallerySlides[photoIndex].label}
-                  style={{ filter: gallerySlides[photoIndex].filter }}
                 />
               </div>
 
@@ -635,10 +698,7 @@ export default function ProductPage({
 
             <article className="condition-info-highlight">
               <strong>Selected grade: {condition}</strong>
-              <p>
-                All pages and covers are intact. Expect possible spine wear, light notes,
-                highlighting, or library labels.
-              </p>
+              <p>{activeConditionInfo.description}</p>
             </article>
 
             <p>
