@@ -104,22 +104,18 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-family: "Libre Franklin", sans-serif;
-  font-size: 25px;
-  letter-spacing: -0.9px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
-.logo svg {
-  width: 31px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.3;
-  stroke-linejoin: round;
-}
-
-.logo b {
-  font-weight: 800;
+.logo img {
+  display: block;
+  width: auto;
+  height: 48px;
+  max-width: 300px;
+  object-fit: contain;
 }
 
 .back-button {
@@ -4682,12 +4678,12 @@
   }
 
   .logo {
-    font-size: 19px;
-    gap: 4px;
+    min-width: 0;
   }
 
-  .logo svg {
-    width: 25px;
+  .logo img {
+    height: 42px;
+    max-width: 230px;
   }
 
   .back-button {
@@ -4937,17 +4933,9 @@
 }
 
 @media (max-width: 390px) {
-  .logo span {
-    font-size: 0;
-  }
-
-  .logo span b {
-    font-size: 17px;
-  }
-
-  .logo span b::after {
-    content: "Books";
-    font-weight: 500;
+  .logo img {
+    height: 36px;
+    max-width: 190px;
   }
 
   .form-grid,
