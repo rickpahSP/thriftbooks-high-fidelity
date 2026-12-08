@@ -2749,29 +2749,59 @@
   text-decoration: underline;
 }
 /* ==========================================================================
-   Updated Layout, Sticky Bar (Google Sites Support), Modals & Photo Gallery
+   Google Sites & Viewport-Safe Floating Action Bar + Photo Gallery
    ========================================================================== */
 
-.product-page {
-  padding-bottom: 24px;
+/* Allow sticky elements inside .app-shell to track the scroll container */
+.app-shell {
+  overflow: visible;
 }
 
-/* Sticky Bottom Action Bar (Works inside Google Sites iframes + desktop/mobile) */
+.product-page {
+  padding-bottom: 135px;
+}
+
+/* Sticky / Floating Purchase Bar: stays visible while scrolling on desktop & Google Sites */
 .sticky-product-bar {
-  position: sticky;
-  z-index: 40;
-  bottom: 0;
+  position: fixed;
+  z-index: 60;
+  bottom: 12px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  box-sizing: border-box;
   display: grid;
   gap: 8px;
-  width: 100%;
-  margin-top: 20px;
-  padding: 10px 22px 13px;
+  width: min(calc(100% - 24px), 656px);
+  max-width: 656px;
+  margin: 0;
+  padding: 10px 16px 12px;
   color: #fff;
   background: var(--green-deep);
-  box-shadow: 0 -5px 20px rgb(6 62 57 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgb(6 62 57 / 0.32);
 }
 
-/* Format & Condition Picker Modal (Centered for desktop & Google Sites visibility) */
+/* When embedded inside Google Sites (tall auto-height iframe), dock cleanly at the top under the header so it is always visible without scrolling to the bottom */
+@media (min-height: 1100px) {
+  .sticky-product-bar {
+    position: sticky;
+    top: 8px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: calc(100% - 44px);
+    max-width: none;
+    margin: 12px 22px 0;
+  }
+
+  .product-page {
+    padding-bottom: 32px;
+  }
+}
+
+/* Format & Condition Picker Modal */
 .picker-overlay {
   position: fixed;
   z-index: 70;
@@ -2784,6 +2814,9 @@
 
 .picker-card {
   position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
   width: min(100%, 620px);
   max-height: 85vh;
   overflow-y: auto;
@@ -2833,11 +2866,12 @@
   border-color: var(--green);
 }
 
+/* Fit 4:3 condition photos nicely inside the exact-copy box */
 .copy-photo-cover {
-  width: 112px;
-  height: 164px;
+  width: 185px;
+  height: 138px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: 0 5px 12px rgb(20 39 35 / 0.18);
 }
 
@@ -2849,7 +2883,6 @@
   text-decoration: underline;
 }
 
-/* Clickable Collectible Photo Box */
 .collectible-photo--clickable {
   width: 100%;
   cursor: pointer;
@@ -2983,7 +3016,7 @@
   transform: scale(1.25);
 }
 
-/* Ask About This Copy Form (Collectibles Modal) */
+/* Ask About This Copy Form */
 .ask-copy-form {
   display: grid;
   gap: 10px;
@@ -3012,33 +3045,4 @@
   border-color: var(--green);
   outline: 3px solid var(--lime);
   outline-offset: 2px;
-}
-/* Fix sticky bar alignment so it never clips on the left */
-.sticky-product-bar {
-  position: sticky;
-  z-index: 40;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  transform: none;
-  box-sizing: border-box;
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  max-width: 100%;
-  margin: 20px 0 0;
-  padding: 10px 16px 13px;
-  color: #fff;
-  background: var(--green-deep);
-  border-radius: 10px;
-  box-shadow: 0 -5px 20px rgb(6 62 57 / 0.18);
-}
-
-/* Fit 4:3 condition photos nicely inside the exact-copy box */
-.copy-photo-cover {
-  width: 185px;
-  height: 138px;
-  object-fit: cover;
-  border-radius: 6px;
-  box-shadow: 0 5px 12px rgb(20 39 35 / 0.18);
 }
