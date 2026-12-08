@@ -134,6 +134,8 @@ export default function OrderPage({
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [cardExpiration, setCardExpiration] = useState("");
@@ -227,7 +229,7 @@ export default function OrderPage({
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         errors.email = "Enter a valid email address.";
       }
-      if (identityMethod === "Log In" && password.trim().length < 6) {
+      if (password.trim().length < 6) {
         errors.password = "Enter a password with at least 6 characters.";
       }
     }
@@ -485,22 +487,48 @@ export default function OrderPage({
                     />
                     <FieldError id="email-error" message={fieldErrors.email} />
                   </label>
-                  {identityMethod === "Log In" && (
-                    <label>
-                      Password
-                      <input
-                        type="password"
-                        value={password}
-                        onChange={(event) =>
-                          updateInput("password", event.target.value, setPassword)
-                        }
-                        placeholder="Enter your password"
-                        autoComplete="current-password"
-                        aria-invalid={Boolean(fieldErrors.password)}
-                        aria-describedby={fieldErrors.password ? "password-error" : undefined}
-                      />
-                      <FieldError id="password-error" message={fieldErrors.password} />
-                    </label>
+                  <label>
+                    {identityMethod === "Log In" ? "Password" : "Create password"}
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(event) =>
+                        updateInput("password", event.target.value, setPassword)
+                      }
+                      placeholder={
+                        identityMethod === "Log In"
+                          ? "Enter your password"
+                          : "Create a password"
+                      }
+                      autoComplete={
+                        identityMethod === "Log In" ? "current-password" : "new-password"
+                      }
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                    />
+                    <FieldError id="password-error" message={fieldErrors.password} />
+                  </label>
+                  {identityMethod === "Check Out as Guest" && (
+                    <div className="guest-optional-fields">
+                      <label>
+                        Birthday (optional)
+                        <input
+                          type="date"
+                          value={birthday}
+                          onChange={(event) => setBirthday(event.target.value)}
+                          autoComplete="bday"
+                        />
+                      </label>
+                      <label>
+                        Phone number (optional)
+                        <input
+                          type="tel"
+                          value={guestPhone}
+                          onChange={(event) => setGuestPhone(event.target.value)}
+                          autoComplete="tel"
+                        />
+                      </label>
+                    </div>
                   )}
                   {identityMethod === "Log In" && (
                     <label className="remember-login">
