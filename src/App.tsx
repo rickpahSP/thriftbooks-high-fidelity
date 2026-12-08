@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CartProvider, useCart } from "./context/CartContext";
 import { primaryBook, type Book, type View } from "./data/books";
 import type { OrderReceipt } from "./data/order";
 import CollectiblesPage from "./pages/CollectiblesPage";
@@ -26,10 +27,11 @@ function getViewFromUrl(): View {
   return views.includes(requestedView as View) ? (requestedView as View) : "home";
 }
 
-export default function App() {
+function AppContent() {
   const [view, setView] = useState<View>(getViewFromUrl);
   const [selectedBook, setSelectedBook] = useState<Book>(primaryBook);
   const [lastOrder, setLastOrder] = useState<OrderReceipt | null>(null);
+  const { setCartItems } = useCart();
 
   useEffect(() => {
     const handlePopState = () => setView(getViewFromUrl());
@@ -49,6 +51,7 @@ export default function App() {
 
   function completeOrder(receipt: OrderReceipt) {
     setLastOrder(receipt);
+    setCartItems([]);
     navigate("success");
   }
 
@@ -67,5 +70,13 @@ export default function App() {
         }[view]
       }
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <AppContent />
+    </CartProvider>
   );
 }

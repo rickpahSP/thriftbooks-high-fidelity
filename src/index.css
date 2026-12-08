@@ -1895,6 +1895,10 @@
     gap: 4px;
   }
 
+  .cart-quantity {
+    flex-wrap: wrap;
+  }
+
   .checkout-steps li {
     padding-right: 3px;
     padding-left: 3px;

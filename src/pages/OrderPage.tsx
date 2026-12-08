@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
-import { books, type Book, type View } from "../data/books";
+import { useCart } from "../context/CartContext";
+import type { Book, View } from "../data/books";
 import type { CheckoutAddress, OrderReceipt } from "../data/order";
 
 type CheckoutStep = 0 | 1 | 2 | 3 | 4;
@@ -19,7 +20,6 @@ type ErrorField =
   | AddressField;
 type AddressSelection = "saved" | "new";
 
-const checkoutBooks = books.slice(0, 2);
 const shippingPrices: Record<ShippingMethod, number> = {
   "U.S. Standard": 0,
   Expedited: 7.99,
@@ -134,11 +134,8 @@ export default function OrderPage({
   onNavigate: (view: View, book?: Book) => void;
   onComplete: (receipt: OrderReceipt) => void;
 }) {
+  const { cartItems, setCartItems } = useCart();
   const [step, setStep] = useState<CheckoutStep>(0);
-  const [cartItems, setCartItems] = useState(checkoutBooks);
-  const [quantities, setQuantities] = useState<Record<string, number>>(
-    Object.fromEntries(checkoutBooks.map((book) => [book.isbn, 1])),
-  );
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("U.S. Standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Credit / debit card");
   const [identityMethod, setIdentityMethod] = useState<"Log In" | "Check Out as Guest">(
@@ -157,9 +154,9 @@ export default function OrderPage({
   const [addressSelection, setAddressSelection] = useState<AddressSelection>("saved");
   const [address, setAddress] = useState(emptyAddress);
 
-  const itemCount = cartItems.reduce((count, book) => count + quantities[book.isbn], 0);
+  const itemCount = cartItems.reduce((count, book) => count + book.quantity, 0);
   const subtotal = cartItems.reduce((total, book) => {
-    return total + Number(book.price.replace("$", "")) * quantities[book.isbn];
+    return total + Number(book.price.replace("$", "")) * book.quantity;
   }, 0);
   const shipping = shippingPrices[shippingMethod];
   const total = subtotal + shipping;
@@ -193,19 +190,22 @@ export default function OrderPage({
     setStep((current) => (current === 2 ? 0 : (Math.max(0, current - 1) as CheckoutStep)));
   }
 
-  function changeQuantity(isbn: string, change: number) {
-    setQuantities((current) => ({
-      ...current,
-      [isbn]: Math.max(1, current[isbn] + change),
-    }));
+  function changeQuantity(cartId: string, change: number) {
+    setCartItems((current) =>
+      current.map((item) =>
+        item.cartId === cartId
+          ? { ...item, quantity: Math.max(1, item.quantity + change) }
+          : item,
+      ),
+    );
   }
 
-  function updateBook(isbn: string, field: "condition" | "format", value: string) {
+  function updateBook(cartId: string, field: "condition" | "format", value: string) {
     setCartItems((current) =>
       current.map((book) => {
-        if (book.isbn !== isbn) return book;
+        if (book.cartId !== cartId) return book;
 
-        const originalBook = checkoutBooks.find((item) => item.isbn === isbn) ?? book;
+        const originalBook = book.baseBook;
         const condition = field === "condition" ? value : book.condition;
         const format = field === "format" ? value : book.format;
         const originalFormatPrice = formatPrices[originalBook.format] ?? formatPrices.Paperback;
@@ -314,7 +314,7 @@ export default function OrderPage({
             </div>
             <section className="checkout-cart-items" aria-label="Items in your cart">
               {cartItems.map((book) => (
-                <article className="checkout-cart-item" key={book.isbn}>
+                <article className="checkout-cart-item" key={book.cartId}>
                   <BookCover book={book} />
                   <div className="checkout-book-copy">
                     <strong>{book.longTitle ?? book.title}</strong>
@@ -328,7 +328,7 @@ export default function OrderPage({
                           const condition = conditionOptions.find(
                             (option) => option === event.target.value,
                           );
-                          if (condition) updateBook(book.isbn, "condition", condition);
+                          if (condition) updateBook(book.cartId, "condition", condition);
                         }}
                       >
                         {conditionOptions.map((condition) => (
@@ -349,7 +349,7 @@ export default function OrderPage({
                           const format = formatOptions.find(
                             (option) => option === event.target.value,
                           );
-                          if (format) updateBook(book.isbn, "format", format);
+                          if (format) updateBook(book.cartId, "format", format);
                         }}
                       >
                         {formatOptions.map((format) => (
@@ -367,22 +367,24 @@ export default function OrderPage({
                       <button
                         type="button"
                         aria-label={`Decrease ${book.title} quantity`}
-                        onClick={() => changeQuantity(book.isbn, -1)}
+                        onClick={() => changeQuantity(book.cartId, -1)}
                       >
                         −
                       </button>
-                      <b>{quantities[book.isbn]}</b>
+                      <b>{book.quantity}</b>
                       <button
                         type="button"
                         aria-label={`Increase ${book.title} quantity`}
-                        onClick={() => changeQuantity(book.isbn, 1)}
+                        onClick={() => changeQuantity(book.cartId, 1)}
                       >
                         +
                       </button>
                       <button
                         type="button"
                         className="remove-item"
-                        onClick={() => setCartItems((current) => current.filter((item) => item.isbn !== book.isbn))}
+                        onClick={() =>
+                          setCartItems((current) => current.filter((item) => item.cartId !== book.cartId))
+                        }
                       >
                         Remove
                       </button>
@@ -848,13 +850,13 @@ export default function OrderPage({
                 </button>
               </div>
               {cartItems.map((book) => (
-                <div className="review-book" key={book.isbn}>
+                <div className="review-book" key={book.cartId}>
                   <BookCover book={book} />
                   <p>
                     <strong>{book.longTitle ?? book.title}</strong>
                     <span>Condition: {book.condition}</span>
                     <span>Format: {book.format}</span>
-                    <span>Quantity: {quantities[book.isbn]}</span>
+                    <span>Quantity: {book.quantity}</span>
                     <b>{book.price} each</b>
                   </p>
                 </div>

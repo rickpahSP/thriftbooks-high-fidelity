@@ -1,3 +1,11 @@
+import type { Book } from "./books";
+
+export interface CartItem extends Book {
+  cartId: string;
+  quantity: number;
+  baseBook: Book;
+}
+
 export interface CheckoutAddress {
   firstName: string;
   lastName: string;

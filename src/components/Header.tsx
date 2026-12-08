@@ -1,4 +1,5 @@
 import type { Book, View } from "../data/books";
+import { useCart } from "../context/CartContext";
 
 type IconName =
   | "arrow"
@@ -80,6 +81,8 @@ export function Header({
   onNavigate: (view: View, book?: Book) => void;
   showBack?: boolean;
 }) {
+  const { cartCount } = useCart();
+
   return (
     <header className="site-header">
       <div className="brand-bar">
@@ -102,10 +105,14 @@ export function Header({
               <Icon name="heart" />
               <span>Wish</span>
             </button>
-            <button className="cart-button" onClick={() => onNavigate("order")}>
+            <button
+              className="cart-button"
+              aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+              onClick={() => onNavigate("order")}
+            >
               <Icon name="cart" />
               <span>Cart</span>
-              <b>2</b>
+              <b aria-live="polite">{cartCount}</b>
             </button>
             <button className="menu-button" aria-label="Open menu">
               <Icon name="menu" />

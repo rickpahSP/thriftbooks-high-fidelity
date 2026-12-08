@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
+import { useCart } from "../context/CartContext";
 import { books, type Book, type View } from "../data/books";
 
 const formatOptions = [
@@ -71,6 +72,7 @@ export default function ProductPage({
   book: Book;
   onNavigate: (view: View, book?: Book) => void;
 }) {
+  const { addToCart } = useCart();
   const [showPicker, setShowPicker] = useState(false);
   const [showConditionInfo, setShowConditionInfo] = useState(false);
   const [format, setFormat] = useState(book.format || "Paperback");
@@ -218,7 +220,10 @@ export default function ProductPage({
             <button
               type="button"
               className="sticky-add-cart"
-              onClick={() => onNavigate("order", book)}
+              onClick={() => {
+                addToCart({ ...book, format, condition, price: selectedPrice }, qty);
+                onNavigate("order");
+              }}
             >
               Add to Cart · {totalPrice}
             </button>
