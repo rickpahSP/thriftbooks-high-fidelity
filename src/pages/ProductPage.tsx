@@ -93,8 +93,14 @@ export default function ProductPage({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [book.isbn, book.format, book.condition]);
 
+  // Reset lightbox slide if condition changes while open
+  useEffect(() => {
+    setPhotoIndex(null);
+  }, [condition]);
+
   const activeConditionInfo = conditionMedia[condition] ?? conditionMedia.Good;
 
+  // Only show the main publisher cover + the currently selected condition's photo
   const gallerySlides = useMemo(
     () => [
       {
@@ -104,34 +110,10 @@ export default function ProductPage({
         src: book.cover,
       },
       {
-        id: "selected-condition",
-        label: `Selected Copy (${condition})`,
+        id: `selected-condition-${condition}`,
+        label: `${condition} Condition Copy`,
         caption: activeConditionInfo.caption,
         src: activeConditionInfo.image,
-      },
-      {
-        id: "grade-like-new",
-        label: "Condition Reference: Like New",
-        caption: conditionMedia["Like New"].caption,
-        src: conditionMedia["Like New"].image,
-      },
-      {
-        id: "grade-very-good",
-        label: "Condition Reference: Very Good",
-        caption: conditionMedia["Very Good"].caption,
-        src: conditionMedia["Very Good"].image,
-      },
-      {
-        id: "grade-good",
-        label: "Condition Reference: Good",
-        caption: conditionMedia.Good.caption,
-        src: conditionMedia.Good.image,
-      },
-      {
-        id: "grade-acceptable",
-        label: "Condition Reference: Acceptable",
-        caption: conditionMedia.Acceptable.caption,
-        src: conditionMedia.Acceptable.image,
       },
     ],
     [activeConditionInfo, book.cover, book.longTitle, book.title, condition, format],
@@ -206,10 +188,10 @@ export default function ProductPage({
             type="button"
             className="cover-zoom-trigger"
             onClick={() => setPhotoIndex(0)}
-            aria-label="View book photos"
+            aria-label="View book cover photo"
           >
             <BookCover book={book} className="product-cover" />
-            <span className="zoom-badge">1 / {gallerySlides.length}</span>
+            <span className="zoom-badge">Cover</span>
           </button>
 
           <div>
@@ -252,7 +234,7 @@ export default function ProductPage({
             type="button"
             className="copy-photo copy-photo--clickable"
             onClick={() => setPhotoIndex(1)}
-            aria-label="Inspect exact-copy condition photos"
+            aria-label={`Inspect ${condition} condition copy photo`}
           >
             <div className="collectible-cover-wrap">
               <img
@@ -260,13 +242,13 @@ export default function ProductPage({
                 alt={`${book.title} in ${condition} condition`}
                 className="copy-photo-cover"
               />
-              <span className="zoom-badge">2 / {gallerySlides.length}</span>
+              <span className="zoom-badge">{condition}</span>
             </div>
-            <small>Tap photo to inspect all {gallerySlides.length} condition photos</small>
+            <small>Tap photo to enlarge {condition} condition copy</small>
           </button>
           <h2>{activeConditionInfo.heading}</h2>
           <p>{activeConditionInfo.description}</p>
-          <p className="copy-tag">Condition includes photo</p>
+          <p className="copy-tag">Showing photo for {condition} condition</p>
         </section>
 
         <section className="selection-summary">
