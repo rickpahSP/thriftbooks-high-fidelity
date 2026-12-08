@@ -48,7 +48,7 @@ export default function RewardsPage({ onNavigate }: { onNavigate: (view: View, b
             </div>
             <div>
               <dt>Points Balance</dt>
-              <dd>100</dd>
+              <dd>600</dd>
             </div>
           </dl>
           <a href="#history">My points history</a>
