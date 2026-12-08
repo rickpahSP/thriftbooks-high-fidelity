@@ -1185,6 +1185,13 @@
 }
 
 /* Multi-step checkout */
+.checkout-flow,
+.checkout-success,
+.checkout-flow *,
+.checkout-success * {
+  box-sizing: border-box;
+}
+
 .checkout-flow {
   width: min(100%, 560px);
   min-height: 65vh;
@@ -1887,8 +1894,47 @@
 @media (max-width: 560px) {
   .checkout-flow,
   .checkout-success {
+    width: 100%;
     padding-right: 14px;
     padding-left: 14px;
+  }
+
+  .checkout-cart-item {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .checkout-cart-item > .book-cover {
+    width: 38px;
+    height: 54px;
+  }
+
+  .success-confirmation {
+    padding: 14px;
+  }
+
+  .success-confirmation h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.15;
+  }
+
+  .success-delivery {
+    padding: 12px;
+  }
+
+  .checkout-success .summary {
+    padding: 13px;
+  }
+
+  .checkout-success .summary dl div {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .checkout-success .summary dd {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    text-align: right;
   }
 
   .checkout-steps ol {
@@ -1912,6 +1958,26 @@
 }
 
 @media (max-width: 390px) {
+  .form-grid,
+  .form-grid-state {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-book-copy label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-steps li {
+    min-height: 48px;
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .checkout-steps li span {
+    margin-right: 0;
+  }
+
   .promo-copy {
     width: 76%;
   }

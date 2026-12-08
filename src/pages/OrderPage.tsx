@@ -3,13 +3,18 @@ import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
 import { useCart } from "../context/CartContext";
 import type { Book, View } from "../data/books";
-import type { CheckoutAddress, OrderReceipt } from "../data/order";
+import {
+  checkoutConditions,
+  checkoutConditionPrices,
+  checkoutFormats,
+  checkoutFormatPrices,
+  type CheckoutAddress,
+  type OrderReceipt,
+} from "../data/order";
 
 type CheckoutStep = 0 | 1 | 2 | 3 | 4;
 type ShippingMethod = "U.S. Standard" | "Expedited" | "Express";
 type PaymentMethod = "Credit / debit card" | "PayPal" | "G Pay" | "Venmo";
-type CheckoutCondition = "New" | "Like New" | "Very Good" | "Good" | "Acceptable";
-type CheckoutFormat = "Hardcover" | "Paperback" | "Mass Paperback";
 type AddressField = keyof CheckoutAddress;
 type ErrorField =
   | "email"
@@ -27,22 +32,8 @@ const shippingPrices: Record<ShippingMethod, number> = {
 };
 
 const stepNames = ["Identify", "Shipping", "Payment", "Review"];
-const conditionOptions: CheckoutCondition[] = ["New", "Like New", "Very Good", "Good", "Acceptable"];
-const formatOptions: CheckoutFormat[] = ["Hardcover", "Paperback", "Mass Paperback"];
-const conditionPrices: Record<string, number> = {
-  New: 13.87,
-  "Like New": 11.29,
-  "Very Good": 8.59,
-  Good: 4.49,
-  Acceptable: 3.79,
-};
-const formatPrices: Record<string, number> = {
-  Hardcover: 17.49,
-  Paperback: 4.49,
-  "Mass Paperback": 5.89,
-  "Mass Market Paperback": 5.89,
-  "Library Binding": 36.49,
-};
+const conditionOptions = checkoutConditions;
+const formatOptions = checkoutFormats;
 const savedAddress: CheckoutAddress = {
   firstName: "Alex",
   lastName: "Reader",
@@ -205,25 +196,25 @@ export default function OrderPage({
       current.map((book) => {
         if (book.cartId !== cartId) return book;
 
-        const originalBook = book.baseBook;
         const condition = field === "condition" ? value : book.condition;
         const format = field === "format" ? value : book.format;
-        const originalFormatPrice = formatPrices[originalBook.format] ?? formatPrices.Paperback;
-        const selectedFormat = format === "Mass Paperback" ? "Mass Market Paperback" : format;
-        const selectedFormatPrice = formatPrices[selectedFormat] ?? formatPrices.Paperback;
-        const originalConditionPrice =
-          conditionPrices[originalBook.condition] ?? conditionPrices.Good;
-        const selectedConditionPrice = conditionPrices[condition] ?? conditionPrices.Good;
-        const originalPrice = Number.parseFloat(originalBook.price.replace(/[^0-9.]/g, ""));
+        const baseFormatPrice =
+          checkoutFormatPrices[book.baseBook.format] ?? checkoutFormatPrices.Paperback;
+        const selectedFormatPrice = checkoutFormatPrices[format] ?? checkoutFormatPrices.Paperback;
+        const baseConditionPrice =
+          checkoutConditionPrices[book.baseBook.condition] ?? checkoutConditionPrices.Good;
+        const selectedConditionPrice =
+          checkoutConditionPrices[condition] ?? checkoutConditionPrices.Good;
+        const basePrice = Number.parseFloat(book.baseBook.price.replace(/[^0-9.]/g, ""));
         const price =
-          originalPrice *
-          (selectedFormatPrice / originalFormatPrice) *
-          (selectedConditionPrice / originalConditionPrice);
+          basePrice *
+          (selectedFormatPrice / baseFormatPrice) *
+          (selectedConditionPrice / baseConditionPrice);
 
         return {
           ...book,
           [field]: value,
-          price: `$${price.toFixed(2)}`,
+          price: money(price),
         };
       }),
     );
@@ -333,7 +324,7 @@ export default function OrderPage({
                       >
                         {conditionOptions.map((condition) => (
                           <option key={condition} value={condition}>
-                            {condition}
+                            {condition} · {money(checkoutConditionPrices[condition])}
                           </option>
                         ))}
                       </select>
@@ -342,9 +333,7 @@ export default function OrderPage({
                       Format
                       <select
                         aria-label={`Format for ${book.title}`}
-                        value={
-                          book.format === "Mass Market Paperback" ? "Mass Paperback" : book.format
-                        }
+                        value={book.format}
                         onChange={(event) => {
                           const format = formatOptions.find(
                             (option) => option === event.target.value,
@@ -354,7 +343,7 @@ export default function OrderPage({
                       >
                         {formatOptions.map((format) => (
                           <option key={format} value={format}>
-                            {format}
+                            {format} · {money(checkoutFormatPrices[format])}
                           </option>
                         ))}
                       </select>

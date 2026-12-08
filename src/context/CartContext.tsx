@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { books, type Book } from "../data/books";
-import type { CartItem } from "../data/order";
+import { calculateCheckoutPrice, type CartItem } from "../data/order";
 
 interface CartContextValue {
   cartItems: CartItem[];
@@ -16,12 +16,16 @@ function getCartId(book: Book) {
 }
 
 function createInitialCart(): CartItem[] {
-  return books.slice(0, 2).map((book) => ({
-    ...book,
-    cartId: getCartId(book),
-    quantity: 1,
-    baseBook: book,
-  }));
+  return books.slice(0, 2).map((book) => {
+    const price = calculateCheckoutPrice(book.condition, book.format);
+    const pricedBook = { ...book, price: `$${price.toFixed(2)}` };
+    return {
+      ...pricedBook,
+      cartId: getCartId(pricedBook),
+      quantity: 1,
+      baseBook: pricedBook,
+    };
+  });
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -29,7 +33,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   function addToCart(book: Book, quantity: number) {
-    const cartId = getCartId(book);
+    const price = calculateCheckoutPrice(book.condition, book.format);
+    const cartBook = { ...book, price: `$${price.toFixed(2)}` };
+    const cartId = getCartId(cartBook);
     setCartItems((current) => {
       const existingItem = current.find((item) => item.cartId === cartId);
       if (existingItem) {
@@ -41,10 +47,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [
         ...current,
         {
-          ...book,
+          ...cartBook,
           cartId,
           quantity,
-          baseBook: { ...book },
+          baseBook: cartBook,
         },
       ];
     });
