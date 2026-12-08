@@ -9,11 +9,13 @@ import HomePage from "./pages/HomePage";
 import OrderPage from "./pages/OrderPage";
 import ProductPage from "./pages/ProductPage";
 import RewardsPage from "./pages/RewardsPage";
+import SearchPage from "./pages/SearchPage";
 import SuccessPage from "./pages/SuccessPage";
 import WishListPage from "./pages/WishListPage";
 
 const views: View[] = [
   "home",
+  "search",
   "product",
   "collectibles",
   "editions",
@@ -29,26 +31,46 @@ function getViewFromUrl(): View {
   return views.includes(requestedView as View) ? (requestedView as View) : "home";
 }
 
+function getQueryFromUrl(): string {
+  return new URLSearchParams(window.location.search).get("q") ?? "";
+}
+
 function AppContent() {
   const [view, setView] = useState<View>(getViewFromUrl);
+  const [searchQuery, setSearchQuery] = useState<string>(getQueryFromUrl);
   const [selectedBook, setSelectedBook] = useState<Book>(primaryBook);
   const [lastOrder, setLastOrder] = useState<OrderReceipt | null>(null);
   const { setCartItems } = useCart();
 
   useEffect(() => {
-    const handlePopState = () => setView(getViewFromUrl());
+    const handlePopState = () => {
+      setView(getViewFromUrl());
+      setSearchQuery(getQueryFromUrl());
+    };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function navigate(nextView: View, book?: Book) {
+  function navigate(nextView: View, book?: Book, nextQuery?: string) {
     if (book) {
       setSelectedBook(book);
     }
     const url = new URL(window.location.href);
     url.searchParams.set("view", nextView);
+    if (typeof nextQuery === "string") {
+      setSearchQuery(nextQuery);
+      if (nextQuery) {
+        url.searchParams.set("q", nextQuery);
+      } else {
+        url.searchParams.delete("q");
+      }
+    }
     window.history.pushState({}, "", url);
     setView(nextView);
+  }
+
+  function handleSearch(nextQuery: string) {
+    navigate("search", undefined, nextQuery);
   }
 
   function completeOrder(receipt: OrderReceipt) {
@@ -62,6 +84,13 @@ function AppContent() {
       {
         {
           home: <HomePage onNavigate={navigate} />,
+          search: (
+            <SearchPage
+              onNavigate={navigate}
+              query={searchQuery}
+              onSearch={handleSearch}
+            />
+          ),
           product: <ProductPage onNavigate={navigate} book={selectedBook} />,
           collectibles: <CollectiblesPage onNavigate={navigate} book={selectedBook} />,
           editions: <EditionsPage onNavigate={navigate} />,
