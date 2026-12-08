@@ -53,7 +53,7 @@
   width: min(100%, 680px);
   min-height: 100vh;
   margin: 0 auto;
-  overflow: hidden;
+  overflow: visible;
   background: #fff;
   box-shadow: 0 0 40px rgb(5 55 50 / 0.12);
 }
@@ -1221,7 +1221,7 @@
 }
 
 .product-page {
-  padding-bottom: 138px;
+  padding-bottom: 135px;
 }
 
 .collectibles-page,
@@ -1920,20 +1920,44 @@
   font-weight: 800;
 }
 
-/* Sticky Bottom Action Bar */
+/* Floating Bottom Action Bar */
 .sticky-product-bar {
   position: fixed;
-  z-index: 40;
-  bottom: 0;
+  z-index: 60;
+  bottom: 12px;
   left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  box-sizing: border-box;
   display: grid;
   gap: 8px;
-  width: min(100%, 680px);
-  padding: 10px 22px 13px;
+  width: min(calc(100% - 24px), 656px);
+  max-width: 656px;
+  margin: 0;
+  padding: 10px 16px 12px;
   color: #fff;
   background: var(--green-deep);
-  box-shadow: 0 -5px 20px rgb(6 62 57 / 0.18);
-  transform: translateX(-50%);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgb(6 62 57 / 0.32);
+}
+
+/* Google Sites full-height iframe fallback: dock bar cleanly at top so it is immediately visible */
+@media (min-height: 1100px) {
+  .sticky-product-bar {
+    position: sticky;
+    top: 8px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: calc(100% - 44px);
+    max-width: none;
+    margin: 12px 22px 0;
+  }
+
+  .product-page {
+    padding-bottom: 32px;
+  }
 }
 
 .sticky-links-row {
@@ -2041,25 +2065,29 @@
   border-color: var(--lime);
 }
 
-/* Format & Condition Picker Sheet */
+/* Format & Condition Picker Modal */
 .picker-overlay {
   position: fixed;
   z-index: 70;
   inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
   background: rgb(6 62 57 / 0.55);
 }
 
 .picker-card {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: min(100%, 680px);
-  max-height: 75vh;
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  width: min(100%, 620px);
+  max-height: 85vh;
   overflow-y: auto;
   background: #fff;
-  border-top: 3px solid var(--green);
-  border-radius: 14px 14px 0 0;
-  transform: translateX(-50%);
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgb(6 62 57 / 0.25);
 }
 
 .picker-header {
@@ -2480,40 +2508,6 @@
   margin-left: 22px;
 }
 
-@media (max-width: 560px) {
-  .product-card,
-  .product-block,
-  .copy-card,
-  .selection-summary,
-  .overview-section,
-  .review-box-section,
-  .explore-more-section,
-  .also-enjoy-section,
-  .collectible-card,
-  .edition-filters,
-  .edition-card,
-  .subpage-back,
-  .edition-count,
-  .editions-page h1,
-  .collectibles-page h1 {
-    margin-right: 14px;
-    margin-left: 14px;
-  }
-
-  .sticky-product-bar {
-    padding: 9px 14px 12px;
-  }
-
-  .editions-page > .ask-copy {
-    width: calc(100% - 28px);
-    margin-right: 14px;
-    margin-left: 14px;
-  }
-
-  .collectible-tags {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 /* Ask About This Copy Form */
 .ask-copy-form {
   display: grid;
@@ -2544,273 +2538,8 @@
   outline: 3px solid var(--lime);
   outline-offset: 2px;
 }
-/* Clickable Cover & Photo Gallery Lightbox */
-.cover-zoom-trigger {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border-radius: 6px;
-}
 
-.cover-zoom-trigger .zoom-badge {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 3px 6px;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  background: rgb(6 62 57 / 0.85);
-  border-radius: 4px;
-}
-
-.copy-photo--clickable {
-  display: grid;
-  place-items: center;
-  gap: 8px;
-  width: 100%;
-  height: auto;
-  padding: 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.copy-photo--clickable:hover {
-  background: #eef6f2;
-  border-color: var(--green);
-}
-
-.copy-photo-cover {
-  width: 112px;
-  height: 164px;
-  object-fit: cover;
-  border-radius: 4px;
-  box-shadow: 0 5px 12px rgb(20 39 35 / 0.18);
-}
-
-.copy-photo--clickable small {
-  color: var(--green);
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.photo-lightbox {
-  position: fixed;
-  z-index: 90;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgb(6 62 57 / 0.78);
-}
-
-.lightbox-card {
-  width: min(100%, 520px);
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
-}
-
-.lightbox-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  background: var(--green-deep);
-}
-
-.lightbox-close {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  color: var(--green-deep);
-  font-size: 14px;
-  font-weight: 800;
-  background: var(--lime);
-  border-radius: 50%;
-}
-
-.lightbox-stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 22px 10px;
-  background: #f4f6f3;
-}
-
-.lightbox-image-frame {
-  display: grid;
-  height: 310px;
-  place-items: center;
-}
-
-.lightbox-image-frame img {
-  max-width: 100%;
-  max-height: 295px;
-  object-fit: contain;
-  border-radius: 5px;
-  box-shadow: 0 10px 24px rgb(20 39 35 / 0.22);
-}
-
-.lightbox-arrow {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  margin: auto;
-  place-items: center;
-  color: #fff;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1;
-  background: var(--green);
-  border-radius: 50%;
-  box-shadow: 0 4px 10px rgb(6 62 57 / 0.22);
-  transition: background-color 0.15s, transform 0.1s;
-}
-
-.lightbox-arrow:hover {
-  background: var(--green-dark);
-}
-
-.lightbox-arrow:active {
-  transform: scale(0.95);
-}
-
-.lightbox-caption {
-  padding: 12px 16px 6px;
-  color: var(--green-deep);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.lightbox-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px 16px;
-}
-
-.lightbox-dots button {
-  width: 9px;
-  height: 9px;
-  background: #cbd6d1;
-  border-radius: 50%;
-  transition: background-color 0.15s, transform 0.15s;
-}
-
-.lightbox-dots button.active {
-  background: var(--green);
-  transform: scale(1.25);
-}
-/* Clickable Collectible Photo Box */
-.collectible-photo--clickable {
-  width: 100%;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.collectible-photo--clickable:hover {
-  background: #eef6f2;
-  border-color: var(--green);
-}
-
-.collectible-cover-wrap {
-  position: relative;
-  display: inline-block;
-}
-
-.collectible-cover-wrap .zoom-badge {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 3px 6px;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  background: rgb(6 62 57 / 0.85);
-  border-radius: 4px;
-}
-
-.collectible-photo--clickable small {
-  color: var(--green);
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: underline;
-}
-/* ==========================================================================
-   Google Sites & Viewport-Safe Floating Action Bar + Photo Gallery
-   ========================================================================== */
-
-/* Allow sticky elements inside .app-shell to track the scroll container */
-.app-shell {
-  overflow: visible;
-}
-
-.product-page {
-  padding-bottom: 135px;
-}
-
-/* Sticky / Floating Purchase Bar: stays visible while scrolling on desktop & Google Sites */
-.sticky-product-bar {
-  position: fixed;
-  z-index: 60;
-  bottom: 12px;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  box-sizing: border-box;
-  display: grid;
-  gap: 8px;
-  width: min(calc(100% - 24px), 656px);
-  max-width: 656px;
-  margin: 0;
-  padding: 10px 16px 12px;
-  color: #fff;
-  background: var(--green-deep);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgb(6 62 57 / 0.32);
-}
-
-
-
-/* Format & Condition Picker Modal */
-.picker-overlay {
-  position: fixed;
-  z-index: 70;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgb(6 62 57 / 0.55);
-}
-
-.picker-card {
-  position: relative;
-  bottom: auto;
-  left: auto;
-  transform: none;
-  width: min(100%, 620px);
-  max-height: 85vh;
-  overflow-y: auto;
-  background: #fff;
-  border: 2px solid var(--green);
-  border-radius: 14px;
-  box-shadow: 0 18px 40px rgb(6 62 57 / 0.25);
-}
-
-/* Clickable Product Cover & Exact-Copy Photo Box */
+/* Clickable Product Cover, Condition Box & Collectible Photo Box */
 .cover-zoom-trigger {
   position: relative;
   display: block;
@@ -2850,7 +2579,6 @@
   border-color: var(--green);
 }
 
-/* Fit 4:3 condition photos nicely inside the exact-copy box */
 .copy-photo-cover {
   width: 185px;
   height: 138px;
@@ -2992,7 +2720,7 @@
   background: #cbd6d1;
   border-radius: 50%;
   cursor: pointer;
-  transition: background-color 0.15s, transform 0.15s;
+  transition: background-color 0.15s, transform 0.1s;
 }
 
 .lightbox-dots button.active {
@@ -3000,33 +2728,38 @@
   transform: scale(1.25);
 }
 
-/* Ask About This Copy Form */
-.ask-copy-form {
-  display: grid;
-  gap: 10px;
-  margin-top: 14px;
-}
+@media (max-width: 560px) {
+  .product-card,
+  .product-block,
+  .copy-card,
+  .selection-summary,
+  .overview-section,
+  .review-box-section,
+  .explore-more-section,
+  .also-enjoy-section,
+  .collectible-card,
+  .edition-filters,
+  .edition-card,
+  .subpage-back,
+  .edition-count,
+  .editions-page h1,
+  .collectibles-page h1 {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
 
-.ask-copy-form label {
-  color: var(--green-deep);
-  font-size: 13px;
-  font-weight: 700;
-}
+  .sticky-product-bar {
+    width: min(calc(100% - 16px), 656px);
+    padding: 9px 12px 11px;
+  }
 
-.ask-copy-form textarea {
-  width: 100%;
-  padding: 10px 12px;
-  color: #18322d;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  background: #f8f9f7;
-  border: 1px solid #cfd8d3;
-  border-radius: 6px;
-  resize: vertical;
-}
+  .editions-page > .ask-copy {
+    width: calc(100% - 28px);
+    margin-right: 14px;
+    margin-left: 14px;
+  }
 
-.ask-copy-form textarea:focus-visible {
-  border-color: var(--green);
-  outline: 3px solid var(--lime);
-  outline-offset: 2px;
+  .collectible-tags {
+    grid-template-columns: 1fr 1fr;
+  }
 }
