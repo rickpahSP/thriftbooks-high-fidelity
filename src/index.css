@@ -444,7 +444,7 @@
   aspect-ratio: 1;
   margin: auto;
   place-items: center;
-  background: conic-gradient(var(--lime) 0 40%, #d8e3dc 40%);
+  background: var(--lime);
   border-radius: 50%;
   box-shadow: 0 8px 24px rgb(7 91 83 / 0.12);
 }

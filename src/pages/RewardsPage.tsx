@@ -15,7 +15,7 @@ export default function RewardsPage({ onNavigate }: { onNavigate: (view: View, b
           <h2>My Overview</h2>
           <div className="progress-ring">
             <div>
-              <strong>400</strong>
+              <strong>0</strong>
               <span>points from a</span>
               <b>
                 FREE BOOK
