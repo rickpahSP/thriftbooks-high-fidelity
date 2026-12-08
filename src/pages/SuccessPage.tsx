@@ -5,59 +5,54 @@ export default function SuccessPage({ onNavigate }: { onNavigate: (view: View, b
   return (
     <>
       <Header onNavigate={onNavigate} />
-      <main className="success-page">
-        <section className="success-hero">
-          <span className="success-mark">
-            <Icon name="check" size={42} />
-          </span>
-          <span className="eyebrow">Order confirmed</span>
-          <h1>
-            Your next great read
-            <br />
-            is on its way.
-          </h1>
-          <p>
-            Thank you for your order. We’ll send shipping updates as soon as your books leave our
-            shelves.
+      <main className="success-page checkout-success">
+        <section className="success-confirmation">
+          <p className="success-status">
+            <Icon name="check" size={17} /> Order confirmed
           </p>
+          <h1>Thanks for your order!</h1>
+          <p className="success-message">
+            Your demo order has been placed. No charge was made and no email was sent.
+          </p>
+          <strong className="success-order-number">Sample order #TB-DEMO-001</strong>
         </section>
-        <section className="confirmation-card">
-          <div>
-            <span>Confirmation number</span>
-            <strong>TB-10482</strong>
-          </div>
-          <div>
-            <span>Estimated delivery</span>
-            <strong>May 18–22</strong>
-          </div>
-          <div>
-            <span>Shipping method</span>
-            <strong>U.S. Standard</strong>
-          </div>
-          <div className="confirmation-total">
-            <span>Total paid</span>
-            <strong>$14.17</strong>
-          </div>
-        </section>
-        <section className="delivery-card">
-          <span className="eyebrow">Shipping to</span>
+        <section className="delivery-card success-delivery">
           <h2>Delivery details</h2>
           <p>
-            <strong>Reader Name</strong>
+            Alex Reader
             <br />
-            123 Book Street
+            123 Sample St.
             <br />
-            Portland, OR 97205
+            Portland, OR 97201
+            <br />
+            U.S.A.
           </p>
+          <strong>Shipping U.S. Standard</strong>
         </section>
-        <div className="success-actions">
-          <button className="checkout-button" onClick={() => onNavigate("home")}>
-            Continue Shopping <span>→</span>
-          </button>
-          <button className="outline-button" onClick={() => onNavigate("home")}>
-            Back to Home
-          </button>
-        </div>
+        <section className="summary success-summary">
+          <h2>Order Summary</h2>
+          <dl>
+            <div>
+              <dt>Items (2)</dt>
+              <dd>$12.18</dd>
+            </div>
+            <div>
+              <dt>Shipping U.S. Standard</dt>
+              <dd>FREE</dd>
+            </div>
+            <div>
+              <dt>Sales Tax</dt>
+              <dd>$0.00</dd>
+            </div>
+            <div className="total">
+              <dt>Total (USD)</dt>
+              <dd>$12.18</dd>
+            </div>
+          </dl>
+        </section>
+        <button className="checkout-button" onClick={() => onNavigate("home")}>
+          Back to Shopping
+        </button>
       </main>
     </>
   );

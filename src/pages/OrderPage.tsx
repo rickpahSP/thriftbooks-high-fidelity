@@ -3,116 +3,540 @@ import { BookCover } from "../components/BookCover";
 import { Header, Icon } from "../components/Header";
 import { books, type Book, type View } from "../data/books";
 
-export default function OrderPage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
+type CheckoutStep = 0 | 1 | 2 | 3 | 4;
+type ShippingMethod = "U.S. Standard" | "Expedited" | "Express";
+type PaymentMethod = "Credit / debit card" | "PayPal" | "G Pay" | "Venmo";
+
+const checkoutBooks = books.slice(0, 2);
+const shippingPrices: Record<ShippingMethod, number> = {
+  "U.S. Standard": 0,
+  Expedited: 7.99,
+  Express: 14.99,
+};
+
+const stepNames = ["Identify", "Shipping", "Payment", "Review"];
+
+function OrderSummary({
+  subtotal,
+  shipping,
+  shippingMethod,
+  total,
+  itemCount,
+}: {
+  subtotal: number;
+  shipping: number;
+  shippingMethod: ShippingMethod;
+  total: number;
+  itemCount: number;
+}) {
+  const money = (amount: number) => `$${amount.toFixed(2)}`;
+
+  return (
+    <section className="summary checkout-summary">
+      <h2>Order Summary</h2>
+      <dl>
+        <div>
+          <dt>Items ({itemCount})</dt>
+          <dd>{money(subtotal)}</dd>
+        </div>
+        <div>
+          <dt>Shipping {shippingMethod}</dt>
+          <dd>{shipping === 0 ? "FREE" : money(shipping)}</dd>
+        </div>
+        <div>
+          <dt>Sales Tax</dt>
+          <dd>$0.00</dd>
+        </div>
+        <div className="total">
+          <dt>Total (USD)</dt>
+          <dd>{money(total)}</dd>
+        </div>
+      </dl>
+      <p>Compare this total with your monthly budget.</p>
+    </section>
+  );
+}
+
+export default function OrderPage({
+  onNavigate,
+}: {
+  onNavigate: (view: View, book?: Book) => void;
+}) {
+  const [step, setStep] = useState<CheckoutStep>(0);
+  const [cartItems, setCartItems] = useState(checkoutBooks);
+  const [quantities, setQuantities] = useState<Record<string, number>>(
+    Object.fromEntries(checkoutBooks.map((book) => [book.isbn, 1])),
+  );
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("U.S. Standard");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Credit / debit card");
+  const [identityMethod, setIdentityMethod] = useState<"Log In" | "Check Out as Guest">(
+    "Check Out as Guest",
+  );
   const [promo, setPromo] = useState("");
-  const [applied, setApplied] = useState(false);
-  const [reward, setReward] = useState(true);
+  const [appliedPromo, setAppliedPromo] = useState("");
+  const [giftMessage, setGiftMessage] = useState(false);
+  const [address, setAddress] = useState({
+    firstName: "Alex",
+    lastName: "Reader",
+    business: "",
+    street: "123 Sample St.",
+    apt: "",
+    city: "Portland",
+    state: "Oregon",
+    zip: "97201",
+    phone: "",
+  });
+
+  const itemCount = cartItems.reduce((count, book) => count + quantities[book.isbn], 0);
+  const subtotal = cartItems.reduce((total, book) => {
+    return total + Number(book.price.replace("$", "")) * quantities[book.isbn];
+  }, 0);
+  const shipping = shippingPrices[shippingMethod];
+  const total = subtotal + shipping;
+  const money = (amount: number) => `$${amount.toFixed(2)}`;
+
+  function updateAddress(field: keyof typeof address, value: string) {
+    setAddress((current) => ({ ...current, [field]: value }));
+  }
+
+  function goBack() {
+    setStep((current) => (current === 2 ? 0 : (Math.max(0, current - 1) as CheckoutStep)));
+  }
+
+  function changeQuantity(isbn: string, change: number) {
+    setQuantities((current) => ({
+      ...current,
+      [isbn]: Math.max(1, current[isbn] + change),
+    }));
+  }
+
   return (
     <>
       <Header onNavigate={onNavigate} showBack />
-      <main className="order-page">
-        <div className="page-heading order-heading">
-          <div>
-            <span className="eyebrow">Almost there</span>
-            <h1>Order Details</h1>
-            <p>2 items in your cart</p>
-          </div>
-        </div>
-        <section className="cart-items">
-          {books.slice(0, 2).map((book) => (
-            <div key={book.title}>
-              <BookCover book={book} />
-              <p>
-                <strong>{book.title}</strong>
-                <span>
-                  {book.condition} · {book.format}
-                </span>
+      <main className="order-page checkout-flow">
+        {step > 0 && step < 4 && (
+          <nav className="checkout-steps" aria-label="Checkout progress">
+            {stepNames.map((name, index) => {
+              const stepNumber = index + 1;
+              return (
+                <button
+                  type="button"
+                  key={name}
+                  className={stepNumber === step ? "active" : stepNumber < step ? "complete" : ""}
+                  aria-current={stepNumber === step ? "step" : undefined}
+                  onClick={() => stepNumber < step && setStep(stepNumber as CheckoutStep)}
+                  disabled={stepNumber > step}
+                >
+                  <span>0{stepNumber}</span> {name}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {step === 0 && (
+          <>
+            <div className="checkout-cart-heading">
+              <span className="eyebrow">Shopping cart</span>
+              <button type="button" className="text-button" onClick={() => onNavigate("home")}>
+                <Icon name="arrow" size={15} /> Continue shopping
+              </button>
+              <h1>Cart subtotal ({itemCount} items): {money(subtotal)} (USD)</h1>
+            </div>
+            <section className="checkout-cart-items" aria-label="Items in your cart">
+              {cartItems.map((book) => (
+                <article className="checkout-cart-item" key={book.isbn}>
+                  <BookCover book={book} />
+                  <div className="checkout-book-copy">
+                    <strong>{book.longTitle ?? book.title}</strong>
+                    <span>By {book.author}</span>
+                    <span>Condition: {book.condition}</span>
+                    <span>Format: {book.format}</span>
+                    <b>{book.price} each · List price {book.list}</b>
+                    <div className="cart-quantity">
+                      <span>Quantity</span>
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${book.title} quantity`}
+                        onClick={() => changeQuantity(book.isbn, -1)}
+                      >
+                        −
+                      </button>
+                      <b>{quantities[book.isbn]}</b>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${book.title} quantity`}
+                        onClick={() => changeQuantity(book.isbn, 1)}
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        className="remove-item"
+                        onClick={() => setCartItems((current) => current.filter((item) => item.isbn !== book.isbn))}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
+            <label className="gift-message-toggle">
+              <input
+                type="checkbox"
+                checked={giftMessage}
+                onChange={(event) => setGiftMessage(event.target.checked)}
+              />
+              Add Gift Message for free
+            </label>
+            {giftMessage && (
+              <textarea
+                className="gift-message"
+                aria-label="Gift message"
+                placeholder="Write a short gift message"
+                rows={3}
+              />
+            )}
+            <section className="order-card cart-shipping-card">
+              <h2>Shipping Method</h2>
+              <div className="shipping-options">
+                {(["U.S. Standard", "Expedited", "Express"] as ShippingMethod[]).map((method) => (
+                  <label key={method}>
+                    <input
+                      type="radio"
+                      name="shipping-method"
+                      checked={shippingMethod === method}
+                      onChange={() => setShippingMethod(method)}
+                    />
+                    <span>
+                      {method === "U.S. Standard" ? "U.S. Standard · FREE" : `${method} · ${money(shippingPrices[method])}`}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p>Shipping options and rates are illustrative except the reference free standard shipping.</p>
+            </section>
+            <OrderSummary
+              subtotal={subtotal}
+              shipping={shipping}
+              shippingMethod={shippingMethod}
+              total={total}
+              itemCount={itemCount}
+            />
+            <button type="button" className="checkout-button" onClick={() => setStep(1)}>
+              Proceed to Checkout
+            </button>
+            <p className="secure-note">or continue with PayPal or G Pay at checkout</p>
+          </>
+        )}
+
+        {step > 0 && step < 4 && (
+          <>
+            {step === 1 && (
+              <>
+                <section className="checkout-section-heading">
+                  <h1>Identify yourself</h1>
+                  <p>Log in or continue as a guest.</p>
+                </section>
+                <div className="identity-options" role="group" aria-label="Checkout identity">
+                  {(["Log In", "Check Out as Guest"] as const).map((option) => (
+                    <button
+                      type="button"
+                      key={option}
+                      className={identityMethod === option ? "selected" : ""}
+                      onClick={() => setIdentityMethod(option)}
+                    >
+                      <span aria-hidden="true">{identityMethod === option ? "◉" : "○"}</span>
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                <section className="order-card checkout-form-card">
+                  <h2>{identityMethod === "Log In" ? "Log in" : "Guest checkout"}</h2>
+                  <label>
+                    Email address
+                    <input type="email" placeholder="you@example.com" autoComplete="email" />
+                  </label>
+                  {identityMethod === "Log In" && (
+                    <label>
+                      Password
+                      <input type="password" placeholder="Enter your password" autoComplete="current-password" />
+                    </label>
+                  )}
+                  {identityMethod === "Log In" && (
+                    <label className="remember-login">
+                      <input type="checkbox" /> Use sample login
+                    </label>
+                  )}
+                </section>
+                <p className="checkout-demo-note">
+                  Prototype only. Use sample details rather than entering personal information.
+                </p>
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <section className="checkout-section-heading">
+                  <h1>Choose a Shipping Address</h1>
+                  <p>Select the saved address or add a new one.</p>
+                </section>
+                <label className="saved-address">
+                  <input type="radio" name="saved-address" defaultChecked />
+                  <span>
+                    <strong>Use sample address</strong>
+                    <small>
+                      {address.firstName} {address.lastName}
+                      <br />
+                      {address.street}
+                      <br />
+                      {address.city}, {address.state} {address.zip}
+                      <br />
+                      U.S.A.
+                    </small>
+                  </span>
+                </label>
+                <section className="order-card checkout-form-card shipping-address-card">
+                  <label className="address-option">
+                    <input type="radio" name="saved-address" />
+                    Add a new shipping address
+                  </label>
+                  <p className="sample-address-link">Use sample address</p>
+                  <label>
+                    Country
+                    <select defaultValue="U.S.A.">
+                      <option>U.S.A.</option>
+                      <option>Canada</option>
+                    </select>
+                  </label>
+                  <div className="form-grid">
+                    <label>
+                      First Name
+                      <input value={address.firstName} onChange={(event) => updateAddress("firstName", event.target.value)} />
+                    </label>
+                    <label>
+                      Last Name
+                      <input value={address.lastName} onChange={(event) => updateAddress("lastName", event.target.value)} />
+                    </label>
+                  </div>
+                  <label>
+                    Business or Organization (optional)
+                    <input value={address.business} onChange={(event) => updateAddress("business", event.target.value)} />
+                  </label>
+                  <label>
+                    Address or PO Box
+                    <input value={address.street} onChange={(event) => updateAddress("street", event.target.value)} />
+                  </label>
+                  <label>
+                    Apt #, Suite, Floor (optional)
+                    <input value={address.apt} onChange={(event) => updateAddress("apt", event.target.value)} />
+                  </label>
+                  <label>
+                    City
+                    <input value={address.city} onChange={(event) => updateAddress("city", event.target.value)} />
+                  </label>
+                  <div className="form-grid form-grid-state">
+                    <label>
+                      State
+                      <select value={address.state} onChange={(event) => updateAddress("state", event.target.value)}>
+                        <option>Oregon</option>
+                        <option>California</option>
+                        <option>New York</option>
+                        <option>Washington</option>
+                      </select>
+                    </label>
+                    <label>
+                      Zip Code
+                      <input value={address.zip} onChange={(event) => updateAddress("zip", event.target.value)} />
+                    </label>
+                  </div>
+                  <label>
+                    Phone Number (optional)
+                    <input type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} />
+                  </label>
+                </section>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <section className="checkout-section-heading">
+                  <h1>Payment Method</h1>
+                  <p>Choose how you want to pay. No payment is processed in this prototype.</p>
+                </section>
+                <section className="order-card checkout-form-card payment-card">
+                  <label className="payment-choice">
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      checked={paymentMethod === "Credit / debit card"}
+                      onChange={() => setPaymentMethod("Credit / debit card")}
+                    />
+                    Add a new credit/debit card
+                  </label>
+                  {paymentMethod === "Credit / debit card" && (
+                    <>
+                      <p className="accepted-cards">VISA · Mastercard · AMEX · Discover</p>
+                      <label>
+                        Card Number
+                        <input inputMode="numeric" placeholder="Card Number" autoComplete="off" />
+                      </label>
+                      <div className="form-grid">
+                        <label>
+                          CVV
+                          <input inputMode="numeric" placeholder="CVV" autoComplete="off" />
+                        </label>
+                        <label>
+                          Expiration Date (MM/YY)
+                          <input placeholder="MM/YY" autoComplete="off" />
+                        </label>
+                      </div>
+                      <label className="remember-login">
+                        <input type="checkbox" /> Use sample card
+                      </label>
+                    </>
+                  )}
+                  <hr />
+                  <label className="payment-choice payment-billing">
+                    <input type="checkbox" defaultChecked />
+                    Billing Address same as Shipping Address
+                  </label>
+                  <p className="billing-address">
+                    {address.firstName} {address.lastName}
+                    <br />
+                    {address.street}
+                    <br />
+                    {address.city}, {address.state} {address.zip}
+                    <br />
+                    U.S.A.
+                  </p>
+                </section>
+                <section className="order-card other-payments">
+                  <h2>Other Payment Methods</h2>
+                  <div>
+                    {(["PayPal", "G Pay", "Venmo"] as const).map((method) => (
+                      <button
+                        type="button"
+                        key={method}
+                        className={paymentMethod === method ? "selected" : ""}
+                        onClick={() => setPaymentMethod(method)}
+                      >
+                        {paymentMethod === method ? "◉" : "○"} {method}
+                      </button>
+                    ))}
+                  </div>
+                  <p>Selected: {paymentMethod}</p>
+                </section>
+                <section className="order-card checkout-promos">
+                  <h2>Order Details</h2>
+                  <strong>Use a Promo Code or e-Gift Card</strong>
+                  <label>
+                    Promo Code
+                    <span className="promo-form">
+                      <input value={promo} onChange={(event) => setPromo(event.target.value)} placeholder="Enter promo code" />
+                      <button
+                        type="button"
+                        onClick={() => setAppliedPromo(promo.trim() ? promo.trim().toUpperCase() : "")}
+                      >
+                        Apply
+                      </button>
+                    </span>
+                  </label>
+                  {appliedPromo && <p className="applied">Code {appliedPromo} applied.</p>}
+                  <small>Use a valid demo code to try a discount.</small>
+                </section>
+              </>
+            )}
+
+            <OrderSummary
+              subtotal={subtotal}
+              shipping={shipping}
+              shippingMethod={shippingMethod}
+              total={total}
+              itemCount={itemCount}
+            />
+            <button
+              type="button"
+              className="checkout-button"
+              onClick={() => (step === 3 ? setStep(4) : setStep((step + 1) as CheckoutStep))}
+            >
+              {step === 1 ? "Continue to Shipping" : step === 2 ? "Continue to Payment" : "Continue to Order Review"}
+            </button>
+            <button type="button" className="checkout-back-link" onClick={goBack}>
+              <Icon name="arrow" size={14} /> Back to {step === 1 ? "Cart" : step === 2 ? "Cart" : step === 3 ? "Shipping" : "Payment"}
+            </button>
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <section className="checkout-section-heading review-heading">
+              <h1>Review your order</h1>
+              <p>Check your books, shipping information, and final total before placing the order.</p>
+            </section>
+            <section className="order-card review-card">
+              <div className="review-card-heading">
+                <h2>Items in your order</h2>
+                <button type="button" className="text-button" onClick={() => setStep(0)}>
+                  Edit cart
+                </button>
+              </div>
+              {cartItems.map((book) => (
+                <div className="review-book" key={book.isbn}>
+                  <BookCover book={book} />
+                  <p>
+                    <strong>{book.longTitle ?? book.title}</strong>
+                    <span>Condition: {book.condition}</span>
+                    <span>Format: {book.format}</span>
+                    <span>Quantity: {quantities[book.isbn]}</span>
+                    <b>{book.price} each</b>
+                  </p>
+                </div>
+              ))}
+            </section>
+            <section className="order-card review-card">
+              <div className="review-card-heading">
+                <h2>Shipping address</h2>
+                <button type="button" className="text-button" onClick={() => setStep(2)}>
+                  Edit
+                </button>
+              </div>
+              <p className="review-address">
+                {address.firstName} {address.lastName}
+                <br />
+                {address.street}
+                <br />
+                {address.city}, {address.state} {address.zip}
+                <br />
+                U.S.A.
+                <strong>{shippingMethod}</strong>
               </p>
-              <b>{book.price}</b>
-            </div>
-          ))}
-        </section>
-        <section className="order-card promo-section">
-          <h2>Promo code</h2>
-          <div className="promo-form">
-            <input
-              aria-label="Promo code"
-              value={promo}
-              onChange={(event) => setPromo(event.target.value)}
-              placeholder="Enter code"
+            </section>
+            <section className="order-card review-card">
+              <div className="review-card-heading">
+                <h2>Payment method</h2>
+                <button type="button" className="text-button" onClick={() => setStep(3)}>
+                  Edit
+                </button>
+              </div>
+              <p className="review-payment">Selected: {paymentMethod}</p>
+            </section>
+            <OrderSummary
+              subtotal={subtotal}
+              shipping={shipping}
+              shippingMethod={shippingMethod}
+              total={total}
+              itemCount={itemCount}
             />
-            <button onClick={() => setApplied(Boolean(promo))}>Apply</button>
-          </div>
-          {applied && (
-            <p className="applied">
-              <Icon name="check" size={16} /> Promo code applied
-            </p>
-          )}
-        </section>
-        <section className="order-card reward-redemption">
-          <div>
-            <span className="reward-icon">
-              <Icon name="star" />
-            </span>
-            <p>
-              <strong>Current Rewards</strong>
-              <span>600 points available</span>
-            </p>
-          </div>
-          <label className="switch">
-            <input
-              type="checkbox"
-              checked={reward}
-              onChange={(event) => setReward(event.target.checked)}
-            />
-            <span />
-            <i>Redeem reward</i>
-          </label>
-        </section>
-        <section className="order-card shipping">
-          <div>
-            <p>
-              <strong>Shipping method</strong>
-              <span>4–10 business days</span>
-            </p>
-            <b>$1.99</b>
-          </div>
-          <label>
-            <select aria-label="Shipping method">
-              <option>U.S. Standard</option>
-            </select>
-            <Icon name="chevron" />
-          </label>
-          <p>Allow up to 48 hours for processing. AK, HI, PR, and GU may take longer.</p>
-        </section>
-        <section className="summary">
-          <h2>Order Summary</h2>
-          <dl>
-            <div>
-              <dt>Items (2)</dt>
-              <dd>$12.18</dd>
-            </div>
-            <div>
-              <dt>Shipping · U.S. Standard</dt>
-              <dd>$1.99</dd>
-            </div>
-            <div>
-              <dt>Sales Tax</dt>
-              <dd>Calculated at checkout</dd>
-            </div>
-            <div className="total">
-              <dt>Estimated Total</dt>
-              <dd>$14.17</dd>
-            </div>
-          </dl>
-          <p>
-            <Icon name="check" size={16} /> You’re saving $15.11 (68% off list price)
-          </p>
-        </section>
-        <button className="checkout-button" onClick={() => onNavigate("success")}>
-          Proceed to Checkout <span>→</span>
-        </button>
-        <p className="secure-note">Secure checkout · Satisfaction guaranteed</p>
+            <button type="button" className="checkout-button" onClick={() => onNavigate("success")}>
+              Place Order
+            </button>
+            <button type="button" className="checkout-back-link" onClick={() => setStep(3)}>
+              <Icon name="arrow" size={14} /> Back to Payment
+            </button>
+          </>
+        )}
       </main>
     </>
   );
