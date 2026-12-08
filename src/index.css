@@ -1205,44 +1205,1290 @@
   }
 }
 
-  /* Low-fidelity product flow integration */
-  .brand-bar {
-    background: #0e7f4f;
-  }
+/* =========================================================
+   Unified Design System for Product, Collectibles & Editions
+   ========================================================= */
 
-  .product-page,
-  .collectibles-page,
-  .editions-page {
-    padding-bottom: 30px;
-  }
+.brand-bar {
+  background: var(--green);
+}
 
-  .points-banner {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 8px 14px;
-    color: #fff;
-    text-align: center;
-    background: #4a2d84;
-  }
+.product-page,
+.collectibles-page,
+.editions-page {
+  background: #f5f7f4;
+  min-height: calc(100vh - 135px);
+}
 
-  .points-banner strong,
-  .points-banner button {
-    font-size: 15px;
-    font-weight: 700;
-  }
+.product-page {
+  padding-bottom: 138px;
+}
 
-  .points-banner button {
-    color: inherit;
-  }
+.collectibles-page,
+.editions-page {
+  padding-bottom: 44px;
+}
 
+/* Top Points Banner */
+.points-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  color: #fff;
+  text-align: center;
+  background: var(--green-deep);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.points-banner strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #eef9f6;
+}
+
+.points-banner button {
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Shared Section Spacing & Cards */
+.product-card,
+.product-block,
+.copy-card,
+.selection-summary,
+.overview-section,
+.review-box-section,
+.explore-more-section,
+.also-enjoy-section,
+.collectible-card,
+.edition-filters,
+.edition-card,
+.subpage-back,
+.edition-count,
+.editions-page h1,
+.collectibles-page h1 {
+  margin-right: 22px;
+  margin-left: 22px;
+}
+
+/* Main Product Hero Card */
+.product-card {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgb(24 50 45 / 0.04);
+}
+
+.product-cover {
+  width: 100%;
+  height: 164px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #eef1ed;
+  box-shadow: 0 5px 12px rgb(20 39 35 / 0.16);
+}
+
+.product-card h1,
+.collectibles-page h1,
+.editions-page h1 {
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.15;
+}
+
+.product-card .subtitle {
+  margin-top: 4px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.product-card .author {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.product-card .stock-alert {
+  margin-top: 4px;
+  color: #c81e1e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.product-card .main-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--green);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.product-card .main-price span {
+  padding: 3px 8px;
+  color: #41800b;
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #e6f1d0;
+  border-radius: 4px;
+}
+
+.product-card .meta {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.product-card .rating {
+  margin-top: 6px;
+  color: #18322d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Format & Condition Selectors */
+.product-block {
+  margin-top: 14px;
+}
+
+.block-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.block-title button {
+  color: var(--green);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.selection-line {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  color: #18322d;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #cfd8d3;
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.selection-line:hover {
+  border-color: var(--green);
+}
+
+.selection-line span {
+  display: grid;
+  gap: 2px;
+}
+
+.selection-line small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Ex-library / Exact Copy Card */
+.copy-card {
+  margin-top: 14px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.copy-card h2 {
+  margin: 10px 0 4px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.copy-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.copy-photo {
+  display: grid;
+  height: 74px;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  background: #f4f6f3;
+  border: 1px dashed #b9cec9;
+  border-radius: 6px;
+}
+
+.copy-tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 8px;
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 700;
+  background: #eff7f4;
+  border-radius: 4px;
+}
+
+/* Selection Summary Box */
+.selection-summary {
+  margin-top: 14px;
+  padding: 13px 16px;
+  background: var(--cream);
+  border: 1px solid #e5dec9;
+  border-radius: 8px;
+}
+
+.selection-summary strong {
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.selection-summary p {
+  margin-top: 3px;
+  color: #40504c;
+  font-size: 12px;
+}
+
+/* Shared Primary & Secondary Buttons */
+.add-cart,
+.extra-link,
+.wish-link,
+.ask-copy {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 16px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  border-radius: 6px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.add-cart {
+  color: #fff;
+  background: var(--green);
+  border: 1px solid var(--green);
+  box-shadow: 0 4px 10px rgb(8 120 108 / 0.18);
+}
+
+.add-cart:hover {
+  background: var(--green-dark);
+}
+
+.extra-link,
+.wish-link,
+.ask-copy {
+  color: var(--green);
+  background: #fff;
+  border: 1px solid #b9cec9;
+}
+
+.extra-link:hover,
+.wish-link:hover,
+.ask-copy:hover {
+  background: #eff7f4;
+  border-color: var(--green);
+}
+
+/* Book Overview & Tabs */
+.overview-section {
+  margin-top: 16px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.overview-section h2,
+.overview-section h3,
+.review-box-section h2,
+.explore-more-section h2,
+.also-enjoy-section h2,
+.collectible-card h2,
+.edition-card h2 {
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.overview-section p {
+  margin-top: 8px;
+  color: #2f443f;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.overview-section a,
+.overview-toggle {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.overview-tabs-box {
+  margin-top: 16px;
+  overflow: hidden;
+  background: #f8faf8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.overview-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #eef4f1;
+  border-bottom: 1px solid var(--line);
+}
+
+.overview-tabs button {
+  padding: 11px 6px;
+  color: var(--muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid transparent;
+}
+
+.overview-tabs button.active {
+  color: var(--green-deep);
+  background: #fff;
+  border-bottom-color: var(--green);
+}
+
+.overview-tab-panel {
+  padding: 15px 14px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.edition-specs {
+  display: grid;
+  gap: 8px;
+}
+
+.edition-specs div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+}
+
+.edition-specs dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.edition-specs dd {
+  color: #18322d;
+  font-weight: 600;
+}
+
+.tab-text-content p {
+  margin-top: 0;
+  color: #2f443f;
+  line-height: 1.5;
+}
+
+.awards-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+  color: #2f443f;
+  list-style: disc;
+}
+
+/* Customer Reviews Box */
+.review-box-section {
+  margin-top: 16px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.review-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.review-title a {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.rating-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  color: var(--green-deep);
+  font-weight: 800;
+  background: #e6f1d0;
+  border-radius: 5px;
+}
+
+.rating-counts {
+  color: var(--muted);
+}
+
+.wireframe-box-icon {
+  color: var(--green);
+  font-style: normal;
+}
+
+.review-item {
+  margin-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.review-item h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.verified-badge {
+  padding: 2px 7px;
+  color: #41800b;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: #eef7e3;
+  border-radius: 4px;
+}
+
+.review-body {
+  margin-top: 8px;
+  color: #2f443f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.review-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.review-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  background: #f5f7f4;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.review-actions button:hover {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+/* Explore More */
+.explore-more-section {
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--cream);
+  border: 1px solid #e5dec9;
+  border-radius: 10px;
+}
+
+.explore-more-section h2 {
+  margin-bottom: 12px;
+}
+
+.frequently-bought-list {
+  display: grid;
+  gap: 10px;
+}
+
+.frequently-bought-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.frequently-bought-card:hover {
+  border-color: var(--green);
+  box-shadow: 0 4px 12px rgb(8 120 108 / 0.08);
+}
+
+.fb-cover-wrap {
+  height: 92px;
+  padding: 4px;
+  background: #eef1ed;
+  border-radius: 5px;
+}
+
+.fb-cover-wrap .book-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgb(20 39 35 / 0.14);
+}
+
+.fb-info {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.fb-info strong {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fb-info span {
+  color: var(--green-deep);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fb-info b {
+  margin-top: 2px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* You Might Also Enjoy */
+.also-enjoy-section {
+  margin-top: 18px;
+}
+
+.also-enjoy-section h2 {
+  margin-bottom: 12px;
+}
+
+.also-enjoy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.also-enjoy-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.also-enjoy-card:hover {
+  border-color: var(--green);
+  box-shadow: 0 6px 16px rgb(24 50 45 / 0.08);
+}
+
+.ae-cover-wrap {
+  display: grid;
+  width: 100%;
+  height: 220px;
+  padding: 14px;
+  place-items: center;
+  background: #eef1ed;
+}
+
+.ae-cover-wrap .book-cover {
+  width: 128px;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 5px 12px rgb(20 39 35 / 0.18);
+}
+
+.ae-info {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.ae-info strong {
+  color: #233b36;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ae-info span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ae-info b {
+  margin-top: 2px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Sticky Bottom Action Bar */
+.sticky-product-bar {
+  position: fixed;
+  z-index: 40;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 680px);
+  padding: 10px 22px 13px;
+  color: #fff;
+  background: var(--green-deep);
+  box-shadow: 0 -5px 20px rgb(6 62 57 / 0.18);
+  transform: translateX(-50%);
+}
+
+.sticky-links-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sticky-links-row button {
+  overflow: hidden;
+  padding: 6px 10px;
+  color: #dcf2aa;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #135049;
+  border: 1px solid #2b6e66;
+  border-radius: 5px;
+}
+
+.sticky-links-row button:hover {
+  background: #186058;
+}
+
+.sticky-main-row {
+  display: grid;
+  grid-template-columns: auto 1fr 46px;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sticky-qty-stepper {
+  display: grid;
+  grid-template-columns: 34px 28px 34px;
+  align-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #135049;
+  border: 1px solid #2b6e66;
+  border-radius: 6px;
+}
+
+.sticky-qty-stepper button {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: #dcf2aa;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.sticky-qty-stepper button:hover:not(:disabled) {
+  background: #186058;
+}
+
+.sticky-qty-stepper button:disabled {
+  color: #6b9992;
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sticky-qty-stepper span {
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  user-select: none;
+}
+
+.sticky-add-cart {
+  padding: 12px 14px;
+  color: var(--green-deep);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  background: var(--lime);
+  border: 1px solid var(--lime);
+  border-radius: 6px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.15);
+}
+
+.sticky-add-cart:hover {
+  filter: brightness(1.04);
+}
+
+.sticky-wishlist-btn {
+  display: grid;
+  place-items: center;
+  color: #eef9f6;
+  background: #135049;
+  border: 1px solid #2b6e66;
+  border-radius: 6px;
+}
+
+.sticky-wishlist-btn:hover {
+  background: #186058;
+}
+
+.sticky-wishlist-btn.is-saved {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+
+/* Format & Condition Picker Sheet */
+.picker-overlay {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  background: rgb(6 62 57 / 0.55);
+}
+
+.picker-card {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 680px);
+  max-height: 75vh;
+  overflow-y: auto;
+  background: #fff;
+  border-top: 3px solid var(--green);
+  border-radius: 14px 14px 0 0;
+  transform: translateX(-50%);
+}
+
+.picker-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--green-deep);
+}
+
+.picker-header button {
+  padding: 4px 12px;
+  color: var(--green-deep);
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--lime);
+  border-radius: 5px;
+}
+
+.picker-content {
+  padding: 12px 16px 14px;
+}
+
+.picker-content h3 {
+  margin-top: 2px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.picker-content > p {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.picker-content > p button {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.picker-grid--conditions {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 0;
+}
+
+.picker-grid button {
+  display: grid;
+  gap: 1px;
+  padding: 7px 8px;
+  text-align: center;
+  background: #f8faf8;
+  border: 1px solid #cfd8d3;
+  border-radius: 6px;
+}
+
+.picker-grid button strong {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.picker-grid button span {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.picker-grid button.is-selected {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.picker-grid button.is-selected span {
+  color: #dcf2aa;
+}
+
+/* Condition Info Modal */
+.condition-info-modal {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(6 62 57 / 0.55);
+}
+
+.condition-info-panel {
+  width: min(100%, 620px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(6 62 57 / 0.2);
+}
+
+.condition-info-close {
+  float: right;
+  padding: 4px 10px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  background: #eff7f4;
+  border-radius: 4px;
+}
+
+.condition-info-panel h2 {
+  margin: 4px 0 14px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.condition-info-highlight {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: #eef6f2;
+  border: 1px solid #cce0db;
+  border-radius: 8px;
+}
+
+.condition-info-highlight strong {
+  color: var(--green-deep);
+  font-size: 13px;
+}
+
+.condition-info-panel p,
+.condition-info-highlight p {
+  margin-top: 8px;
+  color: #2f443f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Collectibles & Editions Subpages */
+.subpage-back {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.collectibles-page h1,
+.editions-page h1 {
+  margin-top: 8px;
+  font-size: 28px;
+}
+
+.collectible-card {
+  margin-top: 16px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.collectible-topline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+}
+
+.collectible-topline button {
+  padding: 9px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+}
+
+.collectible-topline button.active {
+  color: #fff;
+  background: var(--green);
+}
+
+.collectible-card h2 {
+  margin-top: 14px;
+}
+
+.collectible-card > p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.collectible-card article {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--cream);
+  border: 1px solid #e5dec9;
+  border-radius: 8px;
+}
+
+.collectible-card article strong {
+  color: var(--green-deep);
+  font-size: 13px;
+}
+
+.collectible-card article p {
+  margin-top: 3px;
+  color: #40504c;
+  font-size: 12px;
+}
+
+.collectible-photo {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  background: #f4f6f3;
+  border: 1px dashed #b9cec9;
+  border-radius: 8px;
+}
+
+.collectible-photo .book-cover {
+  width: 112px;
+  height: 164px;
+  border-radius: 4px;
+}
+
+.collectible-tags {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.collectible-tags button {
+  padding: 7px 6px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  background: #eff7f4;
+  border: 1px solid #cce0db;
+  border-radius: 5px;
+}
+
+.collectible-tags .active {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.collectible-details {
+  margin-top: 14px;
+}
+
+.collectible-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.collectible-details dt {
+  color: var(--green-deep);
+  font-weight: 700;
+}
+
+.collectible-details dd {
+  color: var(--muted);
+}
+
+.collectible-card .overview-section {
+  margin: 16px 0 0;
+  padding: 14px;
+  background: #f8faf8;
+}
+
+/* Editions Page */
+.edition-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.edition-filters label {
+  display: grid;
+  gap: 5px;
+}
+
+.edition-filters span {
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.edition-filters select,
+.edition-condition select {
+  width: 100%;
+  padding: 9px 10px;
+  font-size: 13px;
+  background: #f8f9f7;
+  border: 1px solid #cfd8d3;
+  border-radius: 6px;
+}
+
+.edition-count {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edition-card {
+  margin-top: 12px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.edition-head {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.edition-head .book-cover {
+  height: 82px;
+  border-radius: 4px;
+}
+
+.edition-head h2 {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.edition-head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.edition-condition {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.edition-condition span {
+  color: var(--green-deep);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.condition-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  color: #40504c;
+  font-size: 12px;
+  line-height: 1.45;
+  background: #eef6f2;
+  border: 1px solid #cce0db;
+  border-radius: 7px;
+}
+
+.condition-note strong {
+  color: var(--green-deep);
+}
+
+.condition-note button {
+  display: block;
+  margin-top: 6px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.details-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.editions-page > .ask-copy {
+  width: calc(100% - 44px);
+  margin-right: 22px;
+  margin-left: 22px;
+}
+
+@media (max-width: 560px) {
   .product-card,
   .product-block,
   .copy-card,
-  .qty-row,
   .selection-summary,
   .overview-section,
-  .review-section,
+  .review-box-section,
+  .explore-more-section,
+  .also-enjoy-section,
   .collectible-card,
   .edition-filters,
   .edition-card,
@@ -1254,518 +2500,251 @@
     margin-left: 14px;
   }
 
-  .product-card {
-    display: grid;
-    grid-template-columns: 105px 1fr;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #b5b5b5;
+  .sticky-product-bar {
+    padding: 9px 14px 12px;
   }
 
-  .product-cover {
-    height: 155px;
-    object-fit: cover;
-    border: 1px solid #8a8a8a;
-    box-shadow: none;
-  }
-
-  .product-card h1,
-  .collectibles-page h1,
-  .editions-page h1 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 36px;
-    font-weight: 700;
-    line-height: 1.08;
-  }
-
-  .product-card .subtitle,
-  .product-card .author,
-  .product-card .meta,
-  .product-card .rating {
-    margin-top: 5px;
-    font-size: 14px;
-  }
-
-  .product-card .main-price {
-    margin-top: 10px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 43px;
-    font-weight: 700;
-  }
-
-  .product-card .main-price span {
-    margin-left: 6px;
-    font-size: 24px;
-  }
-
-  .product-block {
-    margin-top: 12px;
-  }
-
-  .block-title {
-    margin-bottom: 7px;
-    font-size: 20px;
-    font-weight: 500;
-  }
-
-  .block-title button {
-    margin-left: 8px;
-    color: #000;
-    font-weight: 700;
-    text-decoration: underline;
-  }
-
-  .selection-line {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    text-align: left;
-    border: 1px solid #8e8e8e;
-  }
-
-  .selection-line span {
-    display: grid;
-    gap: 4px;
-  }
-
-  .selection-line small {
-    font-size: 13px;
-  }
-
-  .copy-card {
-    margin-top: 12px;
-    padding: 12px;
-    border: 1px solid #8e8e8e;
-  }
-
-  .copy-card h2 {
-    margin: 8px 0 6px;
-    font-size: 26px;
-    font-weight: 700;
-  }
-
-  .copy-card p {
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  .copy-photo {
-    display: grid;
-    height: 70px;
-    place-items: center;
-    font-size: 14px;
-    border: 1px solid #8e8e8e;
-  }
-
-  .copy-tag {
-    margin-top: 8px;
-    font-weight: 700;
-  }
-
-  .qty-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .qty-row select {
-    border: 1px solid #777;
-  }
-
-  .selection-summary {
-    margin-top: 12px;
-    padding: 10px;
-    border: 1px solid #adadad;
-  }
-
-  .selection-summary p {
-    margin-top: 4px;
-  }
-
-  .add-cart,
-  .extra-link,
-  .wish-link,
-  .ask-copy {
-    display: block;
+  .editions-page > .ask-copy {
     width: calc(100% - 28px);
-    margin: 12px 14px 0;
-    padding: 13px;
-    font-size: 19px;
-    font-weight: 700;
-    text-align: center;
-    border: 1px solid #151515;
-  }
-
-  .add-cart {
-    color: #fff;
-    background: #000;
-  }
-
-  .extra-link,
-  .wish-link,
-  .ask-copy {
-    background: #fff;
-  }
-
-  .overview-section,
-  .review-section {
-    margin-top: 18px;
-    padding-top: 10px;
-    border-top: 1px solid #c7c7c7;
-  }
-
-  .overview-section h2,
-  .review-section h2,
-  .collectible-card h2,
-  .edition-card h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 42px;
-    font-weight: 700;
-  }
-
-  .overview-section p,
-  .review-section p,
-  .review-section article p {
-    margin-top: 8px;
-    line-height: 1.4;
-  }
-
-  .review-title {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  .review-title a,
-  .overview-section a,
-  .condition-note button,
-  .subpage-back {
-    font-weight: 700;
-    text-decoration: underline;
-  }
-
-  .review-section article {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid #d5d5d5;
-  }
-
-  .review-section article h3 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 30px;
-    font-weight: 700;
-  }
-
-  .picker-overlay {
-    position: fixed;
-    z-index: 70;
-    inset: 0;
-    background: rgb(0 0 0 / 0.6);
-  }
-
-  .picker-card {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: min(100%, 680px);
-    transform: translateX(-50%);
-    background: #fff;
-    border-top: 2px solid #000;
-  }
-
-  .picker-header {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 14px;
-    color: #fff;
-    background: #000;
-  }
-
-  .picker-header button {
-    font-size: 28px;
-    font-weight: 700;
-  }
-
-  .picker-content {
-    padding: 14px;
-  }
-
-  .picker-content h3 {
-    margin-top: 10px;
-    font-size: 39px;
-    font-weight: 700;
-  }
-
-  .picker-content > p {
-    margin: 8px 0;
-  }
-
-  .picker-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .picker-grid button {
-    display: grid;
-    gap: 3px;
-    padding: 10px 8px;
-    border: 1px solid #101010;
-  }
-
-  .picker-grid button.is-selected {
-    color: #fff;
-    background: #000;
-  }
-
-  .picker-grid--conditions {
-    margin-bottom: 12px;
-  }
-
-  .condition-info-modal {
-    position: fixed;
-    z-index: 80;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 8px;
-    background: rgb(0 0 0 / 0.45);
-  }
-
-  .condition-info-panel {
-    width: min(100%, 680px);
-    max-height: 92vh;
-    overflow: auto;
-    padding: 14px;
-    background: #fff;
-    border: 1px solid #222;
-  }
-
-  .condition-info-close {
-    float: right;
-    font-weight: 700;
-    text-decoration: underline;
-  }
-
-  .condition-info-panel h2 {
-    margin: 22px 0 12px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 34px;
-    font-weight: 700;
-  }
-
-  .condition-info-highlight {
-    margin-bottom: 12px;
-    padding: 10px;
-    background: #f2f2f2;
-    border: 1px solid #cfcfcf;
-  }
-
-  .condition-info-panel p,
-  .condition-info-highlight p {
-    margin-top: 6px;
-    font-size: 18px;
-    line-height: 1.35;
-  }
-
-  .collectibles-page h1,
-  .editions-page h1 {
-    margin-top: 10px;
-    font-size: 44px;
-  }
-
-  .subpage-back {
-    display: block;
-    margin-top: 8px;
-    font-size: 16px;
-  }
-
-  .collectible-card {
-    margin-top: 14px;
-    padding: 10px;
-    border: 1px solid #9a9a9a;
-  }
-
-  .collectible-topline {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border: 1px solid #000;
-  }
-
-  .collectible-topline button {
-    padding: 8px;
-    border-right: 1px solid #000;
-  }
-
-  .collectible-topline button:last-child {
-    border-right: 0;
-  }
-
-  .collectible-topline button.active {
-    color: #fff;
-    background: #000;
-  }
-
-  .collectible-card h2 {
-    margin-top: 12px;
-  }
-
-  .collectible-card article {
-    margin: 10px 0;
-    padding: 10px;
-    border: 1px solid #c4c4c4;
-  }
-
-  .collectible-photo {
-    display: grid;
-    place-items: center;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid #8e8e8e;
-  }
-
-  .collectible-photo .book-cover {
-    width: 120px;
-    height: 170px;
-    box-shadow: none;
+    margin-right: 14px;
+    margin-left: 14px;
   }
 
   .collectible-tags {
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
   }
+}
+/* Ask About This Copy Form */
+.ask-copy-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
 
-  .collectible-tags button {
-    padding: 7px;
-    border: 1px solid #6f6f6f;
-  }
+.ask-copy-form label {
+  color: var(--green-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
 
-  .collectible-tags .active {
-    color: #fff;
-    background: #000;
-  }
+.ask-copy-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: #18322d;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  background: #f8f9f7;
+  border: 1px solid #cfd8d3;
+  border-radius: 6px;
+  resize: vertical;
+}
 
-  .collectible-details {
-    margin-top: 12px;
-  }
+.ask-copy-form textarea:focus-visible {
+  border-color: var(--green);
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+/* Clickable Cover & Photo Gallery Lightbox */
+.cover-zoom-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 6px;
+}
 
-  .collectible-details div {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 6px 0;
-    border-bottom: 1px solid #c9c9c9;
-  }
+.cover-zoom-trigger .zoom-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 6px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgb(6 62 57 / 0.85);
+  border-radius: 4px;
+}
 
-  .collectible-details dt {
-    font-weight: 700;
-  }
+.copy-photo--clickable {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
 
-  .editions-page h1 {
-    margin-bottom: 14px;
-  }
+.copy-photo--clickable:hover {
+  background: #eef6f2;
+  border-color: var(--green);
+}
 
-  .edition-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid #8e8e8e;
-  }
+.copy-photo-cover {
+  width: 112px;
+  height: 164px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 5px 12px rgb(20 39 35 / 0.18);
+}
 
-  .edition-filters label {
-    display: grid;
-    gap: 5px;
-  }
+.copy-photo--clickable small {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+}
 
-  .edition-filters span {
-    font-size: 14px;
-  }
+.photo-lightbox {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(6 62 57 / 0.78);
+}
 
-  .edition-filters select,
-  .edition-condition select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #8e8e8e;
-  }
+.lightbox-card {
+  width: min(100%, 520px);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+}
 
-  .edition-count {
-    margin-top: 10px;
-  }
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--green-deep);
+}
 
-  .edition-card {
-    margin-top: 12px;
-    padding: 10px;
-    border: 1px solid #8e8e8e;
-  }
+.lightbox-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--green-deep);
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--lime);
+  border-radius: 50%;
+}
 
-  .edition-head {
-    display: grid;
-    grid-template-columns: 50px 1fr;
-    gap: 10px;
-  }
+.lightbox-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 10px;
+  background: #f4f6f3;
+}
 
-  .edition-head .book-cover {
-    height: 72px;
-    box-shadow: none;
-    border: 1px solid #555;
-  }
+.lightbox-image-frame {
+  display: grid;
+  height: 310px;
+  place-items: center;
+}
 
-  .edition-head h2 {
-    font-size: 30px;
-    line-height: 1.15;
-  }
+.lightbox-image-frame img {
+  max-width: 100%;
+  max-height: 295px;
+  object-fit: contain;
+  border-radius: 5px;
+  box-shadow: 0 10px 24px rgb(20 39 35 / 0.22);
+}
 
-  .edition-condition {
-    display: grid;
-    gap: 5px;
-    margin-top: 10px;
-  }
+.lightbox-arrow {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin: auto;
+  place-items: center;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgb(6 62 57 / 0.22);
+  transition: background-color 0.15s, transform 0.1s;
+}
 
-  .condition-note {
-    margin-top: 10px;
-    padding: 9px;
-    background: #f3f3f3;
-    border: 1px solid #d8d8d8;
-  }
+.lightbox-arrow:hover {
+  background: var(--green-dark);
+}
 
-  .condition-note button,
-  .details-toggle {
-    display: block;
-    margin-top: 8px;
-  }
+.lightbox-arrow:active {
+  transform: scale(0.95);
+}
 
-  .details-toggle {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 18px;
-  }
+.lightbox-caption {
+  padding: 12px 16px 6px;
+  color: var(--green-deep);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
 
-  @media (max-width: 700px) {
-    .product-card h1,
-    .collectibles-page h1,
-    .editions-page h1 {
-      font-size: 40px;
-    }
+.lightbox-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
 
-    .product-card .main-price {
-      font-size: 34px;
-    }
+.lightbox-dots button {
+  width: 9px;
+  height: 9px;
+  background: #cbd6d1;
+  border-radius: 50%;
+  transition: background-color 0.15s, transform 0.15s;
+}
 
-    .overview-section h2,
-    .review-section h2,
-    .collectible-card h2,
-    .edition-card h2 {
-      font-size: 34px;
-    }
+.lightbox-dots button.active {
+  background: var(--green);
+  transform: scale(1.25);
+}
+/* Clickable Collectible Photo Box */
+.collectible-photo--clickable {
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
 
-    .picker-content h3 {
-      font-size: 32px;
-    }
-  }
+.collectible-photo--clickable:hover {
+  background: #eef6f2;
+  border-color: var(--green);
+}
+
+.collectible-cover-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.collectible-cover-wrap .zoom-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 6px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgb(6 62 57 / 0.85);
+  border-radius: 4px;
+}
+
+.collectible-photo--clickable small {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+}
