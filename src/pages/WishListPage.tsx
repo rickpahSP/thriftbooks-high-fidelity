@@ -9,11 +9,28 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
   const [selected, setSelected] = useState<number[]>([]);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [notifications, setNotifications] = useState<
+    Record<string, { weekly: boolean; instant: boolean }>
+  >({});
 
   const toggle = (index: number) =>
     setSelected((prev) =>
       prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index],
     );
+
+  const toggleNotification = (
+    isbn: string,
+    kind: "weekly" | "instant",
+  ) => {
+    setNotifications((prev) => ({
+      ...prev,
+      [isbn]: {
+        weekly: prev[isbn]?.weekly ?? false,
+        instant: prev[isbn]?.instant ?? false,
+        [kind]: !(prev[isbn]?.[kind] ?? false),
+      },
+    }));
+  };
 
   const handleConfirmRemove = () => {
     setItems((prev) => prev.filter((_, idx) => !selected.includes(idx)));
@@ -68,6 +85,30 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
                 <p className="edition">
                   {book.format} · {book.condition}
                 </p>
+                <div className="wishlist-notifications" role="group" aria-label="Notifications">
+                  <span className="notification-title">
+                    Notifications
+                    <span className="notification-info" title="Choose how often to receive notifications">
+                      ?
+                    </span>
+                  </span>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={notifications[book.isbn]?.weekly ?? false}
+                      onChange={() => toggleNotification(book.isbn, "weekly")}
+                    />
+                    <span>Weekly</span>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={notifications[book.isbn]?.instant ?? false}
+                      onChange={() => toggleNotification(book.isbn, "instant")}
+                    />
+                    <span>Instant</span>
+                  </label>
+                </div>
                 <button className="item-cart" onClick={() => onNavigate("order")}>
                   Add to Cart
                 </button>
