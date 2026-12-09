@@ -1777,7 +1777,6 @@
 }
 
 .wishlist-notifications {
-  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1817,70 +1816,12 @@
   width: 13px;
   height: 13px;
   place-items: center;
-  padding: 0;
   color: #fff;
   background: #1683bd;
   border-radius: 50%;
   font-size: 9px;
   line-height: 1;
   cursor: help;
-}
-
-.notification-popover {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 280px;
-  max-width: calc(100vw - 32px);
-  padding: 8px 14px 22px;
-  color: #063e39;
-  background: #fff;
-  border: 1px solid #9fcdd8;
-  border-radius: 2px;
-  box-shadow: 0 2px 8px rgba(6, 62, 57, 0.12);
-  text-align: center;
-}
-
-.notification-popover-header {
-  display: flex;
-  justify-content: flex-end;
-  min-height: 24px;
-  border-bottom: 2px solid #b4cf35;
-}
-
-.notification-popover-header button {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 0 0 5px;
-  color: #1683a9;
-  background: transparent;
-  border: 0;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.notification-popover h3 {
-  margin: 18px 0 16px;
-  color: #063e39;
-  font-family: "Libre Franklin", sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.notification-popover p {
-  margin: 0 0 18px;
-  color: #063e39;
-  font-size: 12px;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.notification-popover p:last-child {
-  margin-bottom: 0;
 }
 
 .item-cart {
