@@ -528,7 +528,7 @@ export function Header({
                   onNavigate("children");
                 }}
               >
-                Children's Books
+                Children
               </button>
               <button
                 type="button"

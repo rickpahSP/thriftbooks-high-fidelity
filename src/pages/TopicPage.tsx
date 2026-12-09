@@ -104,7 +104,7 @@ export default function TopicPage({
             }
           >
             <option value="" disabled>
-              Select a children's category
+              Select a category
             </option>
             {childCategories.map((childCategory) => (
               <option key={childCategory} value={childCategory}>
@@ -117,8 +117,8 @@ export default function TopicPage({
         <section aria-labelledby="topic-books-title">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">Reader favorites</span>
-              <h2 id="topic-books-title">{heading}</h2>
+              {/* <span className="eyebrow">Reader favorites</span> */}
+              <h2 id="topic-books-title">Reader favorites</h2>
             </div>
           </div>
           {matchingBooks.length > 0 ? (
