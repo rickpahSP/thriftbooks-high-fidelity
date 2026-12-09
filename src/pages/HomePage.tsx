@@ -2,17 +2,42 @@ import { BookCover } from "../components/BookCover";
 import { Header } from "../components/Header";
 import { books, type Book, type View } from "../data/books";
 
-export default function HomePage({ onNavigate }: { onNavigate: (view: View, book?: Book) => void }) {
+export default function HomePage({
+  onNavigate,
+}: {
+  onNavigate: (view: View, book?: Book) => void;
+}) {
   return (
     <>
       <Header onNavigate={onNavigate} />
       <main className="home-page">
+        <section
+          className="home-categories"
+          aria-labelledby="home-categories-title"
+        >
+          <h2 id="home-categories-title">Shop by Category</h2>
+          <div className="home-category-links">
+            <button type="button" onClick={() => onNavigate("children")}>
+              Children's
+            </button>
+            <button type="button" onClick={() => onNavigate("search")}>
+              Teen
+            </button>
+            <button type="button" onClick={() => onNavigate("search")}>
+              Self-Help
+            </button>
+            <button type="button" onClick={() => onNavigate("search")}>
+              Fiction
+            </button>
+          </div>
+        </section>
         <section className="promo-card">
           <div className="promo-copy">
             <span className="eyebrow">A little something extra</span>
             <h1>Read &amp; Wrap!</h1>
             <p>
-              Get your <strong>FREE Gift Wrap Kit</strong> with qualifying orders.
+              Get your <strong>FREE Gift Wrap Kit</strong> with qualifying
+              orders.
             </p>
             <button>
               Shop the offer <span>→</span>
@@ -31,7 +56,11 @@ export default function HomePage({ onNavigate }: { onNavigate: (view: View, book
           </div>
           <div className="book-row">
             {books.slice(0, 3).map((book) => (
-              <button key={book.title} onClick={() => onNavigate("product", book)} className="book-tile">
+              <button
+                key={book.title}
+                onClick={() => onNavigate("product", book)}
+                className="book-tile"
+              >
                 <div className="cover-wrap">
                   <BookCover book={book} />
                   <span>{book.condition}</span>

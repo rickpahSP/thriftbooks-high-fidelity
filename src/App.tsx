@@ -5,6 +5,7 @@ import type { OrderReceipt } from "./data/order";
 import CollectiblesPage from "./pages/CollectiblesPage";
 import BenefitsPage from "./pages/BenefitsPage";
 import EditionsPage from "./pages/EditionsPage";
+import ChildrenPage from "./pages/ChildrenPage";
 import HomePage from "./pages/HomePage";
 import OrderPage from "./pages/OrderPage";
 import ProductPage from "./pages/ProductPage";
@@ -15,6 +16,7 @@ import WishListPage from "./pages/WishListPage";
 
 const views: View[] = [
   "home",
+  "children",
   "search",
   "product",
   "collectibles",
@@ -28,7 +30,9 @@ const views: View[] = [
 
 function getViewFromUrl(): View {
   const requestedView = new URLSearchParams(window.location.search).get("view");
-  return views.includes(requestedView as View) ? (requestedView as View) : "home";
+  return views.includes(requestedView as View)
+    ? (requestedView as View)
+    : "home";
 }
 
 function getQueryFromUrl(): string {
@@ -84,6 +88,7 @@ function AppContent() {
       {
         {
           home: <HomePage onNavigate={navigate} />,
+          children: <ChildrenPage onNavigate={navigate} />,
           search: (
             <SearchPage
               onNavigate={navigate}
@@ -92,7 +97,9 @@ function AppContent() {
             />
           ),
           product: <ProductPage onNavigate={navigate} book={selectedBook} />,
-          collectibles: <CollectiblesPage onNavigate={navigate} book={selectedBook} />,
+          collectibles: (
+            <CollectiblesPage onNavigate={navigate} book={selectedBook} />
+          ),
           editions: <EditionsPage onNavigate={navigate} />,
           rewards: <RewardsPage onNavigate={navigate} />,
           benefits: <BenefitsPage onNavigate={navigate} />,
