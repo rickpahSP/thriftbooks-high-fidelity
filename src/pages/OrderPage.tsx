@@ -128,6 +128,7 @@ export default function OrderPage({
   const { cartItems, setCartItems } = useCart();
   const [step, setStep] = useState<CheckoutStep>(0);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("U.S. Standard");
+  const [redeemReward, setRedeemReward] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Credit / debit card");
   const [identityMethod, setIdentityMethod] = useState<"Log In" | "Check Out as Guest">(
     "Check Out as Guest",
@@ -400,6 +401,27 @@ export default function OrderPage({
                 rows={3}
               />
             )}
+            <section className="order-card reward-redemption" aria-label="Current rewards">
+              <div>
+                <span className="reward-icon">
+                  <Icon name="star" size={20} />
+                </span>
+                <p>
+                  <strong>Current Rewards</strong>
+                  <span>600 points available</span>
+                </p>
+              </div>
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={redeemReward}
+                  onChange={(event) => setRedeemReward(event.target.checked)}
+                  aria-label="Redeem reward"
+                />
+                <span aria-hidden="true" />
+                <i>Redeem reward</i>
+              </label>
+            </section>
             <section className="order-card cart-shipping-card">
               <h2>Shipping Method</h2>
               <div className="shipping-options">
