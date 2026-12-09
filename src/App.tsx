@@ -11,12 +11,14 @@ import OrderPage from "./pages/OrderPage";
 import ProductPage from "./pages/ProductPage";
 import RewardsPage from "./pages/RewardsPage";
 import SearchPage from "./pages/SearchPage";
+import TopicPage from "./pages/TopicPage";
 import SuccessPage from "./pages/SuccessPage";
 import WishListPage from "./pages/WishListPage";
 
 const views: View[] = [
   "home",
   "children",
+  "topic",
   "search",
   "product",
   "collectibles",
@@ -89,6 +91,12 @@ function AppContent() {
         {
           home: <HomePage onNavigate={navigate} />,
           children: <ChildrenPage onNavigate={navigate} />,
+          topic: (
+            <TopicPage
+              onNavigate={navigate}
+              category={searchQuery || "Children's Books"}
+            />
+          ),
           search: (
             <SearchPage
               onNavigate={navigate}

@@ -90,7 +90,13 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     ),
   };
   return (
-    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       {paths[name]}
     </svg>
   );
@@ -138,7 +144,9 @@ function loadRecentSearches(): string[] {
   try {
     const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((item) => typeof item === "string")
+      : [];
   } catch {
     return [];
   }
@@ -160,7 +168,9 @@ export function Header({
   const { cartCount } = useCart();
   const [inputValue, setInputValue] = useState(searchQuery);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<string[]>(loadRecentSearches);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [recentSearches, setRecentSearches] =
+    useState<string[]>(loadRecentSearches);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -179,6 +189,7 @@ export function Header({
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsSearchOpen(false);
+        setIsMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutsideClick);
@@ -198,7 +209,10 @@ export function Header({
         ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase()),
       ].slice(0, MAX_RECENT_SEARCHES);
       try {
-        window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+        window.localStorage.setItem(
+          RECENT_SEARCHES_KEY,
+          JSON.stringify(updated),
+        );
       } catch {
         // Ignore storage quota errors
       }
@@ -210,7 +224,10 @@ export function Header({
     setRecentSearches((prev) => {
       const updated = prev.filter((item) => item !== term);
       try {
-        window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+        window.localStorage.setItem(
+          RECENT_SEARCHES_KEY,
+          JSON.stringify(updated),
+        );
       } catch {
         // Ignore storage errors
       }
@@ -268,7 +285,10 @@ export function Header({
       <div className="brand-bar">
         <div className="header-row">
           {showBack ? (
-            <button className="back-button" onClick={() => onNavigate(backView)}>
+            <button
+              className="back-button"
+              onClick={() => onNavigate(backView)}
+            >
               <Icon name="arrow" />
               Back
             </button>
@@ -294,7 +314,13 @@ export function Header({
               <span>Cart</span>
               <b aria-live="polite">{cartCount}</b>
             </button>
-            <button className="menu-button" aria-label="Open menu">
+            <button
+              className="menu-button"
+              aria-label="Open menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="header-menu-drawer"
+              onClick={() => setIsMenuOpen(true)}
+            >
               <Icon name="menu" />
               <span>Menu</span>
             </button>
@@ -385,7 +411,8 @@ export function Header({
                   </ul>
                 ) : (
                   <p className="qs-empty">
-                    No instant matches for "{trimmedQuery}". Tap below to search full catalog.
+                    No instant matches for "{trimmedQuery}". Tap below to search
+                    full catalog.
                   </p>
                 )}
 
@@ -465,6 +492,132 @@ export function Header({
           </div>
         )}
       </div>
+      {isMenuOpen && (
+        <div className="menu-drawer-layer">
+          <button
+            type="button"
+            className="menu-drawer-backdrop"
+            aria-label="Close menu"
+            onClick={() => setIsMenuOpen(false)}
+          />
+          <nav
+            id="header-menu-drawer"
+            className="menu-drawer"
+            aria-label="Main menu"
+          >
+            <div className="menu-drawer-heading">
+              <h2>Menu</h2>
+              <button
+                type="button"
+                className="menu-drawer-close"
+                aria-label="Close menu"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <section
+              className="menu-drawer-group"
+              aria-labelledby="menu-browse-books"
+            >
+              <h3 id="menu-browse-books">Browse books</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("children");
+                }}
+              >
+                Children's Books
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("search", undefined, "Teen books");
+                }}
+              >
+                Teen
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("search", undefined, "Fiction");
+                }}
+              >
+                Fiction
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("search", undefined, "Self-Help");
+                }}
+              >
+                Self-Help
+              </button>
+            </section>
+            <section
+              className="menu-drawer-group"
+              aria-labelledby="menu-offers"
+            >
+              <h3 id="menu-offers">Offers</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("rewards");
+                }}
+              >
+                Rewards
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("benefits");
+                }}
+              >
+                Member benefits
+              </button>
+            </section>
+            <section
+              className="menu-drawer-group"
+              aria-labelledby="menu-account-help"
+            >
+              <h3 id="menu-account-help">Account and help</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("wishlist");
+                }}
+              >
+                Wish list
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("order");
+                }}
+              >
+                Orders
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("benefits");
+                }}
+              >
+                Help and FAQs
+              </button>
+            </section>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

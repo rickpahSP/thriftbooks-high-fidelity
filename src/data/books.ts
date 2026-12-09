@@ -1,6 +1,7 @@
 export type View =
   | "home"
   | "children"
+  | "topic"
   | "search"
   | "product"
   | "collectibles"

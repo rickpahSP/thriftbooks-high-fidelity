@@ -2,7 +2,7 @@ import { BookCover } from "../components/BookCover";
 import { Header } from "../components/Header";
 import type { Book, View } from "../data/books";
 
-const bestsellers: Book[] = [
+export const childrenBestsellers: Book[] = [
   {
     title: "Charlotte's Web",
     author: "E. B. White",
@@ -49,8 +49,8 @@ export default function ChildrenPage({
 }: {
   onNavigate: (view: View, book?: Book, query?: string) => void;
 }) {
-  function searchFor(query: string) {
-    onNavigate("search", undefined, query);
+  function browseCategory(category: string) {
+    onNavigate("topic", undefined, category);
   }
 
   return (
@@ -83,7 +83,7 @@ export default function ChildrenPage({
               <button
                 key={age}
                 type="button"
-                onClick={() => searchFor(`${age} years children's books`)}
+                onClick={() => browseCategory(`${age} years`)}
               >
                 <strong>{age}</strong>
                 <span>years</span>
@@ -104,7 +104,7 @@ export default function ChildrenPage({
               <button
                 key={topic}
                 type="button"
-                onClick={() => searchFor(`${topic} children's books`)}
+                onClick={() => browseCategory(topic)}
               >
                 {topic}
               </button>
@@ -112,7 +112,7 @@ export default function ChildrenPage({
             <button
               type="button"
               className="all-topics-button"
-              onClick={() => searchFor("children's books")}
+              onClick={() => browseCategory("All Topics")}
             >
               See all topics <span aria-hidden="true">→</span>
             </button>
@@ -128,15 +128,12 @@ export default function ChildrenPage({
               <span className="eyebrow">Loved by young readers</span>
               <h2 id="children-bestsellers-title">Children's bestsellers</h2>
             </div>
-            <button
-              type="button"
-              onClick={() => searchFor("children's books bestsellers")}
-            >
+            <button type="button" onClick={() => browseCategory("Bestsellers")}>
               See all <span>→</span>
             </button>
           </div>
           <div className="book-row">
-            {bestsellers.map((book) => (
+            {childrenBestsellers.map((book) => (
               <button
                 key={book.isbn}
                 type="button"
