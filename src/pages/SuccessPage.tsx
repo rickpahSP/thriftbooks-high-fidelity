@@ -76,11 +76,11 @@ export default function SuccessPage({
           <strong className="success-order-number">Order #TB-ORD-001</strong>
         </section>
         <section className="delivery-card success-delivery">
-          <h2>Shipping address</h2>
+          <h2>Shipping Address</h2>
           <AddressDetails address={address} />
           {billingAddress && (
             <div className="success-billing-address">
-              <h3>Billing address</h3>
+              <h3>Billing Address</h3>
               <AddressDetails address={billingAddress} />
             </div>
           )}
