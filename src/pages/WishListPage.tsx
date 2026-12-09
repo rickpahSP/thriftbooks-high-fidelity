@@ -88,7 +88,7 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
                 <div className="wishlist-notifications" role="group" aria-label="Notifications">
                   <span className="notification-title">
                     Notifications
-                    <span className="notification-info" title="Istant Notification: Receive a notification the moment we have the book in stock. Weekly Notification: Receive a notification once a week if the book is in stock. Weekly Notification: Include this book in the weekly email of the in-stock items on your list.">
+                    <span className="notification-info" title="Choose how often to receive notifications">
                       ?
                     </span>
                   </span>
