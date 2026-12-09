@@ -38,7 +38,9 @@ function filterBooks(category: string): Book[] {
   const ageMatch = category.match(ageGroupPattern);
   if (ageMatch) {
     const ageGroup = ageMatch[1] as AgeGroup;
-    return childrenBestsellers.filter((book) => book.ageGroups?.includes(ageGroup));
+    return childrenBestsellers.filter((book) =>
+      book.ageGroups?.includes(ageGroup),
+    );
   }
 
   if (childTopics.includes(category as BookTopic)) {
@@ -49,10 +51,7 @@ function filterBooks(category: string): Book[] {
   return [];
 }
 
-const childCategories = [
-  ...childTopics,
-  allBooksCategory,
-];
+const childCategories = [...childTopics, allBooksCategory];
 
 export default function TopicPage({
   onNavigate,

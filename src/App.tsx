@@ -6,6 +6,7 @@ import CollectiblesPage from "./pages/CollectiblesPage";
 import BenefitsPage from "./pages/BenefitsPage";
 import EditionsPage from "./pages/EditionsPage";
 import ChildrenPage from "./pages/ChildrenPage";
+import CategoryPage from "./pages/CategoryPage";
 import HomePage from "./pages/HomePage";
 import OrderPage from "./pages/OrderPage";
 import ProductPage from "./pages/ProductPage";
@@ -19,6 +20,7 @@ const views: View[] = [
   "home",
   "children",
   "topic",
+  "category",
   "search",
   "product",
   "collectibles",
@@ -95,6 +97,12 @@ function AppContent() {
             <TopicPage
               onNavigate={navigate}
               category={searchQuery || "Children's Books"}
+            />
+          ),
+          category: (
+            <CategoryPage
+              onNavigate={navigate}
+              category={searchQuery || "Teen"}
             />
           ),
           search: (

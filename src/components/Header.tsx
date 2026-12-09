@@ -534,7 +534,7 @@ export function Header({
                 type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
-                  onNavigate("search", undefined, "Teen books");
+                  onNavigate("category", undefined, "Teen");
                 }}
               >
                 Teen
@@ -543,7 +543,7 @@ export function Header({
                 type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
-                  onNavigate("search", undefined, "Fiction");
+                  onNavigate("category", undefined, "Fiction");
                 }}
               >
                 Fiction
@@ -552,7 +552,7 @@ export function Header({
                 type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
-                  onNavigate("search", undefined, "Self-Help");
+                  onNavigate("category", undefined, "Self-Help");
                 }}
               >
                 Self-Help

@@ -5,7 +5,7 @@ import { books, type Book, type View } from "../data/books";
 export default function HomePage({
   onNavigate,
 }: {
-  onNavigate: (view: View, book?: Book) => void;
+  onNavigate: (view: View, book?: Book, query?: string) => void;
 }) {
   return (
     <>
@@ -20,13 +20,22 @@ export default function HomePage({
             <button type="button" onClick={() => onNavigate("children")}>
               Children's
             </button>
-            <button type="button" onClick={() => onNavigate("search")}>
+            <button
+              type="button"
+              onClick={() => onNavigate("category", undefined, "Teen")}
+            >
               Teen
             </button>
-            <button type="button" onClick={() => onNavigate("search")}>
+            <button
+              type="button"
+              onClick={() => onNavigate("category", undefined, "Self-Help")}
+            >
               Self-Help
             </button>
-            <button type="button" onClick={() => onNavigate("search")}>
+            <button
+              type="button"
+              onClick={() => onNavigate("category", undefined, "Fiction")}
+            >
               Fiction
             </button>
           </div>

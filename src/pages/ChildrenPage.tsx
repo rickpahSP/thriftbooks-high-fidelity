@@ -278,7 +278,10 @@ export default function ChildrenPage({
               <span className="eyebrow">Loved by young readers</span>
               <h2 id="children-bestsellers-title">Children's bestsellers</h2>
             </div>
-            <button type="button" onClick={() => browseCategory("Bestsellers")}>
+            <button
+              type="button"
+              onClick={() => browseCategory("All children's books")}
+            >
               See all <span>→</span>
             </button>
           </div>

@@ -144,6 +144,21 @@
   background: #fff;
 }
 
+.category-page {
+  padding: 0 22px 38px;
+  background: #fff;
+}
+
+.category-coming-soon {
+  margin-top: 20px;
+  padding: 18px 20px;
+  color: var(--green-deep);
+  background: #f2f6f1;
+  border-left: 4px solid var(--lime);
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .topic-page .children-heading {
   padding-bottom: 20px;
 }
@@ -283,6 +298,11 @@
   }
 
   .topic-page {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .category-page {
     padding-right: 14px;
     padding-left: 14px;
   }
