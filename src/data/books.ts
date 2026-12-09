@@ -12,6 +12,14 @@ export type View =
   | "order"
   | "success";
 
+export type AgeGroup = "0-2" | "3-5" | "6-8" | "9-12";
+export type BookTopic =
+  | "Animals"
+  | "Classics"
+  | "Fairy Tales"
+  | "Sci-Fi & Fantasy"
+  | "Humor";
+
 export interface Book {
   title: string;
   longTitle?: string;
@@ -22,6 +30,8 @@ export interface Book {
   format: string;
   condition: string;
   cover: string;
+  ageGroups?: AgeGroup[];
+  topics?: BookTopic[];
 }
 
 export const primaryBook: Book = {
