@@ -11,6 +11,7 @@ export type IconName =
   | "clock"
   | "close"
   | "filter"
+  | "gift"
   | "grid"
   | "heart"
   | "list"
@@ -45,6 +46,13 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     filter: (
       <>
         <path d="M4 7h16M7 12h10M10 17h4" />
+      </>
+    ),
+    gift: (
+      <>
+        <rect x="3" y="10" width="18" height="11" rx="1" />
+        <path d="M12 10v11M3 14h18" />
+        <path d="M12 10c-3.5 0-6-1.2-6-3.3 0-1.5 1.2-2.7 2.7-2.7 2.1 0 3.3 2.5 3.3 6ZM12 10c3.5 0 6-1.2 6-3.3 0-1.5-1.2-2.7-2.7-2.7-2.1 0-3.3 2.5-3.3 6Z" />
       </>
     ),
     grid: (
@@ -270,7 +278,7 @@ export function Header({
           <Logo onClick={() => onNavigate("home")} />
           <nav className="header-actions" aria-label="Quick links">
             <button onClick={() => onNavigate("rewards")}>
-              <Icon name="star" />
+              <Icon name="gift" />
               <span>Rewards</span>
             </button>
             <button onClick={() => onNavigate("wishlist")}>
