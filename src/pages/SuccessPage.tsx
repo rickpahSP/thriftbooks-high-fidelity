@@ -1,6 +1,38 @@
 import { Header, Icon } from "../components/Header";
 import type { Book, View } from "../data/books";
-import type { OrderReceipt } from "../data/order";
+import type { CheckoutAddress, OrderReceipt } from "../data/order";
+
+function AddressDetails({ address }: { address: CheckoutAddress }) {
+  return (
+    <p className="success-address-details">
+      {address.firstName} {address.lastName}
+      {address.business && (
+        <>
+          <br />
+          {address.business}
+        </>
+      )}
+      <br />
+      {address.street}
+      {address.apt && (
+        <>
+          <br />
+          {address.apt}
+        </>
+      )}
+      <br />
+      {address.city}, {address.state} {address.zip}
+      <br />
+      U.S.A.
+      {address.phone && (
+        <>
+          <br />
+          {address.phone}
+        </>
+      )}
+    </p>
+  );
+}
 
 export default function SuccessPage({
   onNavigate,
@@ -12,11 +44,15 @@ export default function SuccessPage({
   const address = receipt?.address ?? {
     firstName: "Alex",
     lastName: "Reader",
+    business: "",
     street: "123 Sample St.",
+    apt: "",
     city: "Portland",
     state: "Oregon",
     zip: "97201",
+    phone: "",
   };
+  const billingAddress = receipt?.billingAddress;
   const itemCount = receipt?.itemCount ?? 2;
   const subtotal = receipt?.subtotal ?? 12.18;
   const shipping = receipt?.shipping ?? 0;
@@ -40,16 +76,14 @@ export default function SuccessPage({
           <strong className="success-order-number">Order #TB-ORD-001</strong>
         </section>
         <section className="delivery-card success-delivery">
-          <h2>Delivery details</h2>
-          <p>
-            {address.firstName} {address.lastName}
-            <br />
-            {address.street}
-            <br />
-            {address.city}, {address.state} {address.zip}
-            <br />
-            U.S.A.
-          </p>
+          <h2>Shipping address</h2>
+          <AddressDetails address={address} />
+          {billingAddress && (
+            <div className="success-billing-address">
+              <h3>Billing address</h3>
+              <AddressDetails address={billingAddress} />
+            </div>
+          )}
           <strong>
             Shipping {shippingMethod} · {shipping === 0 ? "FREE" : money(shipping)}
           </strong>

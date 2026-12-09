@@ -3684,6 +3684,24 @@
   color: var(--green-deep);
 }
 
+.success-billing-address {
+  margin: 14px 0 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.success-billing-address h3 {
+  margin-bottom: 7px;
+  color: var(--green-deep);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.success-delivery .success-address-details {
+  margin-bottom: 8px;
+}
+
 .success-delivery > strong {
   color: var(--green);
 }

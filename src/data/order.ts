@@ -56,4 +56,5 @@ export interface OrderReceipt {
   total: number;
   paymentMethod: string;
   address: CheckoutAddress;
+  billingAddress?: CheckoutAddress;
 }

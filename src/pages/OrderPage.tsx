@@ -27,6 +27,17 @@ type ErrorField =
   | BillingAddressErrorField;
 type AddressSelection = "saved" | "new";
 
+const addressFields: AddressField[] = [
+  "firstName",
+  "lastName",
+  "business",
+  "street",
+  "apt",
+  "city",
+  "state",
+  "zip",
+  "phone",
+];
 const requiredAddressFields: Array<[AddressField, string]> = [
   ["firstName", "First name"],
   ["lastName", "Last name"],
@@ -67,6 +78,10 @@ const emptyAddress: CheckoutAddress = {
   zip: "",
   phone: "",
 };
+
+function addressesMatch(first: CheckoutAddress, second: CheckoutAddress) {
+  return addressFields.every((field) => first[field].trim() === second[field].trim());
+}
 
 const sampleLogin = {
   email: "reader@example.com",
@@ -175,6 +190,7 @@ function AddressFields({
           <input
             value={address.firstName}
             onChange={(event) => onChange("firstName", event.target.value)}
+            placeholder="John"
             required={required}
             aria-invalid={Boolean(firstNameError.message)}
             aria-describedby={firstNameError.message ? firstNameError.id : undefined}
@@ -186,6 +202,7 @@ function AddressFields({
           <input
             value={address.lastName}
             onChange={(event) => onChange("lastName", event.target.value)}
+            placeholder="Doe"
             required={required}
             aria-invalid={Boolean(lastNameError.message)}
             aria-describedby={lastNameError.message ? lastNameError.id : undefined}
@@ -198,6 +215,7 @@ function AddressFields({
         <input
           value={address.business}
           onChange={(event) => onChange("business", event.target.value)}
+          placeholder="Jane Inc."
         />
       </label>
       <label>
@@ -205,6 +223,7 @@ function AddressFields({
         <input
           value={address.street}
           onChange={(event) => onChange("street", event.target.value)}
+          placeholder="Street address or PO Box"
           required={required}
           aria-invalid={Boolean(streetError.message)}
           aria-describedby={streetError.message ? streetError.id : undefined}
@@ -213,13 +232,18 @@ function AddressFields({
       </label>
       <label>
         Apt #, Suite, Floor (optional)
-        <input value={address.apt} onChange={(event) => onChange("apt", event.target.value)} />
+        <input
+          value={address.apt}
+          onChange={(event) => onChange("apt", event.target.value)}
+          placeholder="Apt, suite, or floor"
+        />
       </label>
       <label>
         City
         <input
           value={address.city}
           onChange={(event) => onChange("city", event.target.value)}
+          placeholder="Enter city"
           required={required}
           aria-invalid={Boolean(cityError.message)}
           aria-describedby={cityError.message ? cityError.id : undefined}
@@ -249,6 +273,7 @@ function AddressFields({
           <input
             value={address.zip}
             onChange={(event) => onChange("zip", event.target.value)}
+            placeholder="ZIP code"
             required={required}
             aria-invalid={Boolean(zipError.message)}
             aria-describedby={zipError.message ? zipError.id : undefined}
@@ -262,6 +287,7 @@ function AddressFields({
           type="tel"
           value={address.phone}
           onChange={(event) => onChange("phone", event.target.value)}
+          placeholder="0123456789"
         />
       </label>
     </>
@@ -308,6 +334,8 @@ export default function OrderPage({
   const total = subtotal + shipping;
   const money = (amount: number) => `$${amount.toFixed(2)}`;
   const selectedAddress = addressSelection === "saved" ? savedAddress : address;
+  const billingAddressIsDifferent =
+    !billingSameAsShipping && !addressesMatch(selectedAddress, billingAddress);
 
   function clearFieldError(field: ErrorField) {
     setFieldErrors((current) => {
@@ -721,6 +749,7 @@ export default function OrderPage({
                           type="date"
                           value={birthday}
                           onChange={(event) => setBirthday(event.target.value)}
+                          placeholder="MM/DD/YYYY"
                           autoComplete="bday"
                         />
                       </label>
@@ -730,6 +759,7 @@ export default function OrderPage({
                           type="tel"
                           value={guestPhone}
                           onChange={(event) => setGuestPhone(event.target.value)}
+                          placeholder="0123456789"
                           autoComplete="tel"
                         />
                       </label>
@@ -1034,7 +1064,7 @@ export default function OrderPage({
                 <strong>{shippingMethod}</strong>
               </p>
             </section>
-            {!billingSameAsShipping && (
+            {billingAddressIsDifferent && (
               <section className="order-card review-card">
                 <div className="review-card-heading">
                   <h2>Billing address</h2>
@@ -1099,6 +1129,7 @@ export default function OrderPage({
                   total,
                   paymentMethod,
                   address: selectedAddress,
+                  ...(billingAddressIsDifferent ? { billingAddress } : {}),
                 })
               }
             >
