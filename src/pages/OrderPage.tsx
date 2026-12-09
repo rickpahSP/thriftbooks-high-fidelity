@@ -104,7 +104,6 @@ function OrderSummary({
           <dd>{money(total)}</dd>
         </div>
       </dl>
-      <p>Compare this total with your monthly budget.</p>
     </section>
   );
 }
@@ -277,7 +276,7 @@ export default function OrderPage({
   return (
     <>
       <Header onNavigate={onNavigate} showBack />
-      <main className="order-page checkout-flow">
+      <main className={`order-page checkout-flow ${step === 0 ? "checkout-cart-page" : ""}`}>
         {step > 0 && (
           <nav className="checkout-steps" aria-label="Checkout progress">
             <ol>
@@ -304,170 +303,186 @@ export default function OrderPage({
               <button type="button" className="text-button" onClick={() => onNavigate("home")}>
                 <Icon name="arrow" size={15} /> Continue shopping
               </button>
-              <h1>Cart subtotal ({itemCount} items): {money(subtotal)} (USD)</h1>
-            </div>
-            <section className="checkout-cart-items" aria-label="Items in your cart">
-              {cartItems.map((book) => (
-                <article className="checkout-cart-item" key={book.cartId}>
-                  <BookCover book={book} />
-                  <div className="checkout-book-copy">
-                    <strong>{book.longTitle ?? book.title}</strong>
-                    <span>By {book.author}</span>
-                    <label>
-                      Condition
-                      <select
-                        aria-label={`Condition for ${book.title}`}
-                        value={book.condition}
-                        onChange={(event) => {
-                          const condition = conditionOptions.find(
-                            (option) => option === event.target.value,
-                          );
-                          if (condition) updateBook(book.cartId, "condition", condition);
-                        }}
-                      >
-                        {conditionOptions.map((condition) => (
-                          <option key={condition} value={condition}>
-                            {condition} · {money(checkoutConditionPrices[condition])}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Format
-                      <select
-                        aria-label={`Format for ${book.title}`}
-                        value={book.format}
-                        onChange={(event) => {
-                          const format = formatOptions.find(
-                            (option) => option === event.target.value,
-                          );
-                          if (format) updateBook(book.cartId, "format", format);
-                        }}
-                      >
-                        {formatOptions.map((format) => (
-                          <option key={format} value={format}>
-                            {format} · {money(checkoutFormatPrices[format])}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <b>
-                      {book.price} each · List price {book.list}
-                    </b>
-                    <div className="cart-quantity">
-                      <span>Quantity</span>
-                      <button
-                        type="button"
-                        aria-label={`Decrease ${book.title} quantity`}
-                        onClick={() => changeQuantity(book.cartId, -1)}
-                      >
-                        −
-                      </button>
-                      <b>{book.quantity}</b>
-                      <button
-                        type="button"
-                        aria-label={`Increase ${book.title} quantity`}
-                        onClick={() => changeQuantity(book.cartId, 1)}
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        className="remove-item"
-                        onClick={() =>
-                          setCartItems((current) => current.filter((item) => item.cartId !== book.cartId))
-                        }
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </section>
-            <label className="gift-message-toggle">
-              <input
-                type="checkbox"
-                checked={giftMessage}
-                onChange={(event) => setGiftMessage(event.target.checked)}
-              />
-              Add Gift Message for free
-            </label>
-            {giftMessage && (
-              <textarea
-                className="gift-message"
-                aria-label="Gift message"
-                placeholder="Write a short gift message"
-                rows={3}
-              />
-            )}
-            <section className="order-card reward-redemption" aria-label="Current rewards">
-              <div>
-                <span className="reward-icon">
-                  <Icon name="star" size={20} />
-                </span>
-                <p>
-                  <strong>Current Rewards</strong>
-                  <span>600 points available</span>
-                </p>
-              </div>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={redeemReward}
-                  onChange={(event) => setRedeemReward(event.target.checked)}
-                  aria-label="Redeem reward"
-                />
-                <span aria-hidden="true" />
-                <i>Redeem reward</i>
-              </label>
-            </section>
-            <section className="order-card cart-shipping-card">
-              <h2>Shipping Method</h2>
-              <div className="shipping-options">
-                {(["U.S. Standard", "Expedited", "Express"] as ShippingMethod[]).map((method) => (
-                  <label key={method}>
-                    <input
-                      type="radio"
-                      name="shipping-method"
-                      checked={shippingMethod === method}
-                      onChange={() => setShippingMethod(method)}
-                    />
-                    <span>
-                      {method === "U.S. Standard" ? "U.S. Standard · FREE" : `${method} · ${money(shippingPrices[method])}`}
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <p>Shipping options and rates are illustrative except the reference free standard shipping.</p>
-            </section>
-            <OrderSummary
-              subtotal={subtotal}
-              shipping={shipping}
-              shippingMethod={shippingMethod}
-              total={total}
-              itemCount={itemCount}
-            />
-            {cartError && (
-              <p className="checkout-error" role="alert">
-                {cartError}
+              <h1>Your shopping cart</h1>
+              <p className="cart-heading-total">
+                {itemCount} {itemCount === 1 ? "item" : "items"} <span>·</span> Subtotal{" "}
+                {money(subtotal)} USD
               </p>
-            )}
-            <button
-              type="button"
-              className="checkout-button"
-              onClick={() => {
-                if (cartItems.length === 0) {
-                  setCartError("Your cart is empty. Add a book before continuing.");
-                  return;
-                }
-                setCartError("");
-                setStep(1);
-              }}
-            >
-              Proceed to Checkout
-            </button>
-            <p className="secure-note">or continue with PayPal or G Pay at checkout</p>
+            </div>
+            <div className="cart-layout">
+              <div className="cart-details">
+                <section className="checkout-cart-items" aria-label="Items in your cart">
+                  {cartItems.map((book) => (
+                    <article className="checkout-cart-item" key={book.cartId}>
+                      <BookCover book={book} />
+                      <div className="checkout-book-copy">
+                        <strong>{book.longTitle ?? book.title}</strong>
+                        <span>By {book.author}</span>
+                        <label>
+                          Condition
+                          <select
+                            aria-label={`Condition for ${book.title}`}
+                            value={book.condition}
+                            onChange={(event) => {
+                              const condition = conditionOptions.find(
+                                (option) => option === event.target.value,
+                              );
+                              if (condition) updateBook(book.cartId, "condition", condition);
+                            }}
+                          >
+                            {conditionOptions.map((condition) => (
+                              <option key={condition} value={condition}>
+                                {condition} · {money(checkoutConditionPrices[condition])}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Format
+                          <select
+                            aria-label={`Format for ${book.title}`}
+                            value={book.format}
+                            onChange={(event) => {
+                              const format = formatOptions.find(
+                                (option) => option === event.target.value,
+                              );
+                              if (format) updateBook(book.cartId, "format", format);
+                            }}
+                          >
+                            {formatOptions.map((format) => (
+                              <option key={format} value={format}>
+                                {format} · {money(checkoutFormatPrices[format])}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <b>
+                          {book.price} each · List price {book.list}
+                        </b>
+                        <div className="cart-quantity">
+                          <span>Quantity</span>
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${book.title} quantity`}
+                            onClick={() => changeQuantity(book.cartId, -1)}
+                          >
+                            −
+                          </button>
+                          <b>{book.quantity}</b>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${book.title} quantity`}
+                            onClick={() => changeQuantity(book.cartId, 1)}
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            className="remove-item"
+                            onClick={() =>
+                              setCartItems((current) =>
+                                current.filter((item) => item.cartId !== book.cartId),
+                              )
+                            }
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+                <label className="gift-message-toggle">
+                  <input
+                    type="checkbox"
+                    checked={giftMessage}
+                    onChange={(event) => setGiftMessage(event.target.checked)}
+                  />
+                  Add Gift Message for free
+                </label>
+                {giftMessage && (
+                  <textarea
+                    className="gift-message"
+                    aria-label="Gift message"
+                    placeholder="Write a short gift message"
+                    rows={3}
+                  />
+                )}
+                <section className="order-card reward-redemption" aria-label="Current rewards">
+                  <div>
+                    <span className="reward-icon">
+                      <Icon name="star" size={20} />
+                    </span>
+                    <p>
+                      <strong>Current Rewards</strong>
+                      <span>600 points available</span>
+                    </p>
+                  </div>
+                  <label className="switch">
+                    <input
+                      type="checkbox"
+                      checked={redeemReward}
+                      onChange={(event) => setRedeemReward(event.target.checked)}
+                      aria-label="Redeem reward"
+                    />
+                    <span aria-hidden="true" />
+                    <i>Redeem reward</i>
+                  </label>
+                </section>
+                <section className="order-card cart-shipping-card">
+                  <h2>Shipping Method</h2>
+                  <div className="shipping-options">
+                    {(["U.S. Standard", "Expedited", "Express"] as ShippingMethod[]).map((method) => (
+                      <label key={method}>
+                        <input
+                          type="radio"
+                          name="shipping-method"
+                          checked={shippingMethod === method}
+                          onChange={() => setShippingMethod(method)}
+                        />
+                        <span>
+                          {method === "U.S. Standard"
+                            ? "U.S. Standard · FREE"
+                            : `${method} · ${money(shippingPrices[method])}`}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <p>
+                    Shipping options and rates are illustrative except the reference free standard
+                    shipping.
+                  </p>
+                </section>
+              </div>
+              <aside className="cart-sidebar" aria-label="Checkout summary">
+                <OrderSummary
+                  subtotal={subtotal}
+                  shipping={shipping}
+                  shippingMethod={shippingMethod}
+                  total={total}
+                  itemCount={itemCount}
+                />
+                {cartError && (
+                  <p className="checkout-error" role="alert">
+                    {cartError}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="checkout-button"
+                  onClick={() => {
+                    if (cartItems.length === 0) {
+                      setCartError("Your cart is empty. Add a book before continuing.");
+                      return;
+                    }
+                    setCartError("");
+                    setStep(1);
+                  }}
+                >
+                  Proceed to Checkout
+                </button>
+              </aside>
+            </div>
           </>
         )}
 
