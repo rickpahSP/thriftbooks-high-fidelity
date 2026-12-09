@@ -4,20 +4,57 @@ import { Header, Icon } from "../components/Header";
 import { useCart } from "../context/CartContext";
 import { books, type Book, type View } from "../data/books";
 
-const formatOptions = [
-  { name: "Hardcover", price: "$17.49" },
-  { name: "Paperback", price: "$4.49" },
-  { name: "Mass Market Paperback", price: "$5.89" },
-  { name: "Library Binding", price: "$36.49" },
-];
+const formats = [
+  "Hardcover",
+  "Paperback",
+  "Mass Market Paperback",
+  "Library Binding",
+] as const;
 
-const conditionOptions = [
-  { name: "Like New", price: "$11.29" },
-  { name: "Very Good", price: "$8.59" },
-  { name: "Good", price: "$4.49" },
-  { name: "Acceptable", price: "$3.79" },
-  { name: "New", price: "$13.87" },
-];
+const conditions = [
+  "Like New",
+  "Very Good",
+  "Good",
+  "Acceptable",
+  "New",
+] as const;
+
+// Price matrix: [Format][Condition]
+const priceByFormatAndCondition: Record<string, Record<string, number>> = {
+  Hardcover: {
+    Acceptable: 14.89,
+    Good: 17.49,
+    "Very Good": 20.09,
+    "Like New": 22.69,
+    New: 26.99,
+  },
+  Paperback: {
+    Acceptable: 3.79,
+    Good: 4.49,
+    "Very Good": 8.59,
+    "Like New": 11.29,
+    New: 13.87,
+  },
+  "Mass Market Paperback": {
+    Acceptable: 4.99,
+    Good: 5.89,
+    "Very Good": 6.79,
+    "Like New": 7.69,
+    New: 9.99,
+  },
+  "Library Binding": {
+    Acceptable: 30.99,
+    Good: 36.49,
+    "Very Good": 41.99,
+    "Like New": 47.49,
+    New: 54.99,
+  },
+};
+
+function getFormattedPrice(fmt: string, cond: string, fallback = "$4.49"): string {
+  const amount = priceByFormatAndCondition[fmt]?.[cond];
+  return amount !== undefined ? `$${amount.toFixed(2)}` : fallback;
+}
 
 const conditionMedia: Record<
   string,
@@ -151,8 +188,7 @@ export default function ProductPage({
     if (book.condition === condition && book.format === format && book.price) {
       return book.price;
     }
-    const conditionMatch = conditionOptions.find((option) => option.name === condition);
-    return conditionMatch?.price ?? book.price;
+    return getFormattedPrice(format, condition, book.price);
   }, [book.condition, book.format, book.price, condition, format]);
 
   const totalPrice = useMemo(() => {
@@ -630,33 +666,34 @@ export default function ProductPage({
             </div>
             <div className="picker-content">
               <h3>Select Format</h3>
-              <p>Compare prices in Good condition.</p>
+              <p>Compare prices in {condition} condition.</p>
               <div className="picker-grid">
-                {formatOptions.map((option) => (
+                {formats.map((formatName) => (
                   <button
-                    key={option.name}
-                    className={format === option.name ? "is-selected" : ""}
-                    onClick={() => setFormat(option.name)}
+                    key={formatName}
+                    className={format === formatName ? "is-selected" : ""}
+                    onClick={() => setFormat(formatName)}
                   >
-                    <strong>{option.name}</strong>
-                    <span>{option.price}</span>
+                    <strong>{formatName}</strong>
+                    <span>{getFormattedPrice(formatName, condition)}</span>
                   </button>
                 ))}
               </div>
 
               <h3>Select Condition</h3>
               <p>
+                Compare {format} prices ·{" "}
                 <button onClick={() => setShowConditionInfo(true)}>Learn more</button>
               </p>
               <div className="picker-grid picker-grid--conditions">
-                {conditionOptions.map((option) => (
+                {conditions.map((conditionName) => (
                   <button
-                    key={option.name}
-                    className={condition === option.name ? "is-selected" : ""}
-                    onClick={() => setCondition(option.name)}
+                    key={conditionName}
+                    className={condition === conditionName ? "is-selected" : ""}
+                    onClick={() => setCondition(conditionName)}
                   >
-                    <strong>{option.name}</strong>
-                    <span>{option.price}</span>
+                    <strong>{conditionName}</strong>
+                    <span>{getFormattedPrice(format, conditionName)}</span>
                   </button>
                 ))}
               </div>
