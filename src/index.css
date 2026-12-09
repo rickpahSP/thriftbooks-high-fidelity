@@ -3595,6 +3595,21 @@
   color: var(--green-deep);
 }
 
+.billing-address-fields {
+  display: grid;
+  gap: 12px;
+  margin-left: 22px;
+  padding: 13px;
+  background: #f6faf4;
+  border: 1px solid #dce7d7;
+  border-radius: 8px;
+}
+
+.billing-address-fields > strong {
+  color: var(--green-deep);
+  font-size: 12px;
+}
+
 .other-payments button {
   min-height: 40px;
   border-radius: 6px;

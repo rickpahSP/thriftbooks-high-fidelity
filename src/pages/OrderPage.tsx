@@ -16,14 +16,25 @@ type CheckoutStep = 0 | 1 | 2 | 3 | 4;
 type ShippingMethod = "U.S. Standard" | "Expedited" | "Express";
 type PaymentMethod = "Credit / debit card" | "PayPal" | "G Pay" | "Venmo";
 type AddressField = keyof CheckoutAddress;
+type BillingAddressErrorField = `billing${Capitalize<AddressField>}`;
 type ErrorField =
   | "email"
   | "password"
   | "cardNumber"
   | "cardCvv"
   | "cardExpiration"
-  | AddressField;
+  | AddressField
+  | BillingAddressErrorField;
 type AddressSelection = "saved" | "new";
+
+const requiredAddressFields: Array<[AddressField, string]> = [
+  ["firstName", "First name"],
+  ["lastName", "Last name"],
+  ["street", "Street address"],
+  ["city", "City"],
+  ["state", "State"],
+  ["zip", "ZIP code"],
+];
 
 const shippingPrices: Record<ShippingMethod, number> = {
   "U.S. Standard": 0,
@@ -117,6 +128,146 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
+function getBillingAddressErrorField(field: AddressField): BillingAddressErrorField {
+  return `billing${field.charAt(0).toUpperCase()}${field.slice(1)}` as BillingAddressErrorField;
+}
+
+function AddressFields({
+  address,
+  onChange,
+  fieldErrors,
+  fieldPrefix,
+  required,
+}: {
+  address: CheckoutAddress;
+  onChange: (field: AddressField, value: string) => void;
+  fieldErrors: Partial<Record<ErrorField, string>>;
+  fieldPrefix: "shipping" | "billing";
+  required: boolean;
+}) {
+  function getError(field: AddressField) {
+    const errorField = fieldPrefix === "billing" ? getBillingAddressErrorField(field) : field;
+    return {
+      id: `${fieldPrefix}-${field}-error`,
+      message: fieldErrors[errorField],
+    };
+  }
+
+  const firstNameError = getError("firstName");
+  const lastNameError = getError("lastName");
+  const streetError = getError("street");
+  const cityError = getError("city");
+  const stateError = getError("state");
+  const zipError = getError("zip");
+
+  return (
+    <>
+      <label>
+        Country
+        <select defaultValue="U.S.A.">
+          <option>U.S.A.</option>
+          <option>Canada</option>
+        </select>
+      </label>
+      <div className="form-grid">
+        <label>
+          First Name
+          <input
+            value={address.firstName}
+            onChange={(event) => onChange("firstName", event.target.value)}
+            required={required}
+            aria-invalid={Boolean(firstNameError.message)}
+            aria-describedby={firstNameError.message ? firstNameError.id : undefined}
+          />
+          <FieldError id={firstNameError.id} message={firstNameError.message} />
+        </label>
+        <label>
+          Last Name
+          <input
+            value={address.lastName}
+            onChange={(event) => onChange("lastName", event.target.value)}
+            required={required}
+            aria-invalid={Boolean(lastNameError.message)}
+            aria-describedby={lastNameError.message ? lastNameError.id : undefined}
+          />
+          <FieldError id={lastNameError.id} message={lastNameError.message} />
+        </label>
+      </div>
+      <label>
+        Business or Organization (optional)
+        <input
+          value={address.business}
+          onChange={(event) => onChange("business", event.target.value)}
+        />
+      </label>
+      <label>
+        Address or PO Box
+        <input
+          value={address.street}
+          onChange={(event) => onChange("street", event.target.value)}
+          required={required}
+          aria-invalid={Boolean(streetError.message)}
+          aria-describedby={streetError.message ? streetError.id : undefined}
+        />
+        <FieldError id={streetError.id} message={streetError.message} />
+      </label>
+      <label>
+        Apt #, Suite, Floor (optional)
+        <input value={address.apt} onChange={(event) => onChange("apt", event.target.value)} />
+      </label>
+      <label>
+        City
+        <input
+          value={address.city}
+          onChange={(event) => onChange("city", event.target.value)}
+          required={required}
+          aria-invalid={Boolean(cityError.message)}
+          aria-describedby={cityError.message ? cityError.id : undefined}
+        />
+        <FieldError id={cityError.id} message={cityError.message} />
+      </label>
+      <div className="form-grid form-grid-state">
+        <label>
+          State
+          <select
+            value={address.state}
+            onChange={(event) => onChange("state", event.target.value)}
+            required={required}
+            aria-invalid={Boolean(stateError.message)}
+            aria-describedby={stateError.message ? stateError.id : undefined}
+          >
+            <option value="">Select a state</option>
+            <option>Oregon</option>
+            <option>California</option>
+            <option>New York</option>
+            <option>Washington</option>
+          </select>
+          <FieldError id={stateError.id} message={stateError.message} />
+        </label>
+        <label>
+          Zip Code
+          <input
+            value={address.zip}
+            onChange={(event) => onChange("zip", event.target.value)}
+            required={required}
+            aria-invalid={Boolean(zipError.message)}
+            aria-describedby={zipError.message ? zipError.id : undefined}
+          />
+          <FieldError id={zipError.id} message={zipError.message} />
+        </label>
+      </div>
+      <label>
+        Phone Number (optional)
+        <input
+          type="tel"
+          value={address.phone}
+          onChange={(event) => onChange("phone", event.target.value)}
+        />
+      </label>
+    </>
+  );
+}
+
 export default function OrderPage({
   onNavigate,
   onComplete,
@@ -146,6 +297,8 @@ export default function OrderPage({
   const [giftMessage, setGiftMessage] = useState(false);
   const [addressSelection, setAddressSelection] = useState<AddressSelection>("saved");
   const [address, setAddress] = useState(emptyAddress);
+  const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
+  const [billingAddress, setBillingAddress] = useState(emptyAddress);
 
   const itemCount = cartItems.reduce((count, book) => count + book.quantity, 0);
   const subtotal = cartItems.reduce((total, book) => {
@@ -168,6 +321,21 @@ export default function OrderPage({
   function updateAddress(field: AddressField, value: string) {
     setAddress((current) => ({ ...current, [field]: value }));
     clearFieldError(field);
+  }
+
+  function updateBillingAddress(field: AddressField, value: string) {
+    setBillingAddress((current) => ({ ...current, [field]: value }));
+    clearFieldError(getBillingAddressErrorField(field));
+  }
+
+  function clearBillingAddressErrors() {
+    setFieldErrors((current) => {
+      const next = { ...current };
+      for (const [field] of requiredAddressFields) {
+        delete next[getBillingAddressErrorField(field)];
+      }
+      return next;
+    });
   }
 
   function updateInput(
@@ -235,17 +403,17 @@ export default function OrderPage({
     }
 
     if (step === 2 && addressSelection === "new") {
-      const requiredAddressFields: Array<[AddressField, string]> = [
-        ["firstName", "First name"],
-        ["lastName", "Last name"],
-        ["street", "Street address"],
-        ["city", "City"],
-        ["state", "State"],
-        ["zip", "ZIP code"],
-      ];
       for (const [field, label] of requiredAddressFields) {
         if (!address[field].trim()) {
           errors[field] = `${label} is required.`;
+        }
+      }
+    }
+
+    if (step === 3 && !billingSameAsShipping) {
+      for (const [field, label] of requiredAddressFields) {
+        if (!billingAddress[field].trim()) {
+          errors[getBillingAddressErrorField(field)] = `${label} is required.`;
         }
       }
     }
@@ -630,101 +798,13 @@ export default function OrderPage({
                     />
                     Add a new shipping address
                   </label>
-                  <label>
-                    Country
-                    <select defaultValue="U.S.A.">
-                      <option>U.S.A.</option>
-                      <option>Canada</option>
-                    </select>
-                  </label>
-                  <div className="form-grid">
-                    <label>
-                      First Name
-                      <input
-                        value={address.firstName}
-                        onChange={(event) => updateAddress("firstName", event.target.value)}
-                        required={addressSelection === "new"}
-                        aria-invalid={Boolean(fieldErrors.firstName)}
-                        aria-describedby={fieldErrors.firstName ? "firstName-error" : undefined}
-                      />
-                      <FieldError id="firstName-error" message={fieldErrors.firstName} />
-                    </label>
-                    <label>
-                      Last Name
-                      <input
-                        value={address.lastName}
-                        onChange={(event) => updateAddress("lastName", event.target.value)}
-                        required={addressSelection === "new"}
-                        aria-invalid={Boolean(fieldErrors.lastName)}
-                        aria-describedby={fieldErrors.lastName ? "lastName-error" : undefined}
-                      />
-                      <FieldError id="lastName-error" message={fieldErrors.lastName} />
-                    </label>
-                  </div>
-                  <label>
-                    Business or Organization (optional)
-                    <input value={address.business} onChange={(event) => updateAddress("business", event.target.value)} />
-                  </label>
-                  <label>
-                    Address or PO Box
-                    <input
-                      value={address.street}
-                      onChange={(event) => updateAddress("street", event.target.value)}
-                      required={addressSelection === "new"}
-                      aria-invalid={Boolean(fieldErrors.street)}
-                      aria-describedby={fieldErrors.street ? "street-error" : undefined}
-                    />
-                    <FieldError id="street-error" message={fieldErrors.street} />
-                  </label>
-                  <label>
-                    Apt #, Suite, Floor (optional)
-                    <input value={address.apt} onChange={(event) => updateAddress("apt", event.target.value)} />
-                  </label>
-                  <label>
-                    City
-                    <input
-                      value={address.city}
-                      onChange={(event) => updateAddress("city", event.target.value)}
-                      required={addressSelection === "new"}
-                      aria-invalid={Boolean(fieldErrors.city)}
-                      aria-describedby={fieldErrors.city ? "city-error" : undefined}
-                    />
-                    <FieldError id="city-error" message={fieldErrors.city} />
-                  </label>
-                  <div className="form-grid form-grid-state">
-                    <label>
-                      State
-                      <select
-                        value={address.state}
-                        onChange={(event) => updateAddress("state", event.target.value)}
-                        required={addressSelection === "new"}
-                        aria-invalid={Boolean(fieldErrors.state)}
-                        aria-describedby={fieldErrors.state ? "state-error" : undefined}
-                      >
-                        <option value="">Select a state</option>
-                        <option>Oregon</option>
-                        <option>California</option>
-                        <option>New York</option>
-                        <option>Washington</option>
-                      </select>
-                      <FieldError id="state-error" message={fieldErrors.state} />
-                    </label>
-                    <label>
-                      Zip Code
-                      <input
-                        value={address.zip}
-                        onChange={(event) => updateAddress("zip", event.target.value)}
-                        required={addressSelection === "new"}
-                        aria-invalid={Boolean(fieldErrors.zip)}
-                        aria-describedby={fieldErrors.zip ? "zip-error" : undefined}
-                      />
-                      <FieldError id="zip-error" message={fieldErrors.zip} />
-                    </label>
-                  </div>
-                  <label>
-                    Phone Number (optional)
-                    <input type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} />
-                  </label>
+                  <AddressFields
+                    address={address}
+                    onChange={updateAddress}
+                    fieldErrors={fieldErrors}
+                    fieldPrefix="shipping"
+                    required={addressSelection === "new"}
+                  />
                 </section>
               </>
             )}
@@ -820,18 +900,38 @@ export default function OrderPage({
                   )}
                   <hr />
                   <label className="payment-choice payment-billing">
-                    <input type="checkbox" defaultChecked />
+                    <input
+                      type="checkbox"
+                      checked={billingSameAsShipping}
+                      onChange={(event) => {
+                        setBillingSameAsShipping(event.target.checked);
+                        clearBillingAddressErrors();
+                      }}
+                    />
                     Billing Address same as Shipping Address
                   </label>
-                  <p className="billing-address">
-                    {selectedAddress.firstName} {selectedAddress.lastName}
-                    <br />
-                    {selectedAddress.street}
-                    <br />
-                    {selectedAddress.city}, {selectedAddress.state} {selectedAddress.zip}
-                    <br />
-                    U.S.A.
-                  </p>
+                  {billingSameAsShipping ? (
+                    <p className="billing-address">
+                      {selectedAddress.firstName} {selectedAddress.lastName}
+                      <br />
+                      {selectedAddress.street}
+                      <br />
+                      {selectedAddress.city}, {selectedAddress.state} {selectedAddress.zip}
+                      <br />
+                      U.S.A.
+                    </p>
+                  ) : (
+                    <div className="billing-address-fields">
+                      <strong>Billing address</strong>
+                      <AddressFields
+                        address={billingAddress}
+                        onChange={updateBillingAddress}
+                        fieldErrors={fieldErrors}
+                        fieldPrefix="billing"
+                        required
+                      />
+                    </div>
+                  )}
                 </section>
                 <section className="order-card other-payments">
                   <h2>Other Payment Methods</h2>
@@ -934,6 +1034,43 @@ export default function OrderPage({
                 <strong>{shippingMethod}</strong>
               </p>
             </section>
+            {!billingSameAsShipping && (
+              <section className="order-card review-card">
+                <div className="review-card-heading">
+                  <h2>Billing address</h2>
+                  <button type="button" className="text-button" onClick={() => setStep(3)}>
+                    Edit
+                  </button>
+                </div>
+                <p className="review-address">
+                  {billingAddress.firstName} {billingAddress.lastName}
+                  {billingAddress.business && (
+                    <>
+                      <br />
+                      {billingAddress.business}
+                    </>
+                  )}
+                  <br />
+                  {billingAddress.street}
+                  {billingAddress.apt && (
+                    <>
+                      <br />
+                      {billingAddress.apt}
+                    </>
+                  )}
+                  <br />
+                  {billingAddress.city}, {billingAddress.state} {billingAddress.zip}
+                  <br />
+                  U.S.A.
+                  {billingAddress.phone && (
+                    <>
+                      <br />
+                      {billingAddress.phone}
+                    </>
+                  )}
+                </p>
+              </section>
+            )}
             <section className="order-card review-card">
               <div className="review-card-heading">
                 <h2>Payment method</h2>
