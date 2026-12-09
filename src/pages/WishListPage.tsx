@@ -12,6 +12,7 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
   const [notifications, setNotifications] = useState<
     Record<string, { weekly: boolean; instant: boolean }>
   >({});
+  const [openNotificationInfo, setOpenNotificationInfo] = useState<string | null>(null);
 
   const toggle = (index: number) =>
     setSelected((prev) =>
@@ -88,9 +89,19 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
                 <div className="wishlist-notifications" role="group" aria-label="Notifications">
                   <span className="notification-title">
                     Notifications
-                    <span className="notification-info" title="Choose how often to receive notifications">
+                    <button
+                      type="button"
+                      className="notification-info"
+                      aria-label="About wishlist notifications"
+                      aria-expanded={openNotificationInfo === book.isbn}
+                      onClick={() =>
+                        setOpenNotificationInfo((current) =>
+                          current === book.isbn ? null : book.isbn,
+                        )
+                      }
+                    >
                       ?
-                    </span>
+                    </button>
                   </span>
                   <label>
                     <input
@@ -108,6 +119,26 @@ export default function WishListPage({ onNavigate }: { onNavigate: (view: View, 
                     />
                     <span>Instant</span>
                   </label>
+                  {openNotificationInfo === book.isbn && (
+                    <div className="notification-popover" role="dialog" aria-label="Notifications">
+                      <div className="notification-popover-header">
+                        <button
+                          type="button"
+                          aria-label="Close notifications"
+                          onClick={() => setOpenNotificationInfo(null)}
+                        >
+                          <span aria-hidden="true">(X)</span> Close
+                        </button>
+                      </div>
+                      <h3>Notifications</h3>
+                      <p>
+                        <strong>Instant Notification:</strong> Receive a notification the moment we receive a copy of the book.
+                      </p>
+                      <p>
+                        <strong>Weekly Notification:</strong> Include this book in a weekly email of the in-stock items on your list.
+                      </p>
+                    </div>
+                  )}
                 </div>
                 <button className="item-cart" onClick={() => onNavigate("order")}>
                   Add to Cart
